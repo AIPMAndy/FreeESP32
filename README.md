@@ -34,6 +34,6 @@ AI 酋长 Andy 发起的开放式 ESP32 实战项目。当前版本 v0.1.0（202
 
 ## 关于
 
-维护方：AI 酋长 Andy · [个人官网](https://metaver.vip/) · [GitHub 主页](https://github.com/AIPMAndy)。
+维护方：AI 酋长 Andy · 微信 `AIPMAndy`（微信内搜索） · [个人官网](https://metaver.vip/) · [GitHub 主页](https://github.com/AIPMAndy)。
 
 本项目原创代码和文本采用 MIT 许可；外部链接所指向的第三方材料、商标、SDK 依各自许可。欢迎提交带实测记录的案例。
