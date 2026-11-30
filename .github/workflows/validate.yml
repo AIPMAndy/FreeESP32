@@ -1,0 +1,44 @@
+name: Validate docs and build examples
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/build.py && python3 scripts/validate.py && git diff --exit-code
+  arduino:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@3.3.12 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - run: |
+          set -e
+          for sketch in examples/arduino/*; do
+            arduino-cli compile --fqbn esp32:esp32:esp32s3 "$sketch"
+          done
+  esp-idf:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1.1
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          source /opt/esp/idf/export.sh
+          set -e
+          for project in examples/esp-idf/*; do
+            (cd "$project" && idf.py set-target esp32s3 && idf.py build)
+          done
