@@ -6,3 +6,5 @@
 - [来源](docs/sources.md)
 - [实机验收](docs/hardware-test-template.md)
 - [网站](index.html)
+
+- [热门项目索引](docs/popular-projects.md) · data/catalog.json 的 popular_projects 包含材料、步骤、关联实验与边界。

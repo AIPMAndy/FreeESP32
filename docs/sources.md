@@ -28,3 +28,12 @@
 - [心路城市资源 469](https://www.xinlucity.com/?s=resourcedetail/index/id/469.html) — pending：用户指定；2026-11-30 无法抓取，未提取内容
 - [Arduino IDE 安装 ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) — official：稳定 Boards Manager 地址与安装步骤
 - [S3 DevKitC-1 v1.1 板卡手册](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) — official：核对板卡版本；v1.1 RGB GPIO38，v1.0 GPIO48
+
+- [Apple 快捷指令 API 请求](https://support.apple.com/en-lamr/guide/shortcuts/apd58d46713f/ios) — official：获取 URL 内容支持 GET、POST、表单和 JSON。
+- [Apple iPhone 辅助触控](https://support.apple.com/en-lamr/guide/iphone/iph96b21954/26/ios/26) — official：在辅助触控中连接兼容 USB 或 Bluetooth 指针。
+- [Arduino ESP32 USB Device API](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/usb.html) — official：S3 原生 USB OTG 支持 HID 键盘、鼠标。
+- [ESP-IDF HID Device 示例](https://github.com/espressif/esp-idf/tree/master/examples/bluetooth/esp_hid_device) — official：BLE HID 外设角色；选择支持的目标及 SDK 分支。
+- [TB6612FNG 电机驱动数据手册](https://toshiba.semicon-storage.com/us/semiconductor/product/motor-driver-ics/brushed-dc-motor-driver-ics/detail.TB6612FNG.html) — official：核对驱动电压、电流、STBY 及电机额定值。
+- [小智 AI 开源硬件](https://github.com/78/xiaozhi-esp32) — upstream：按板型匹配固件；当前主线要求 ESP-IDF 6.0.1 及以上。
+- [Espressif Arduino Camera 示例](https://github.com/espressif/arduino-esp32/tree/master/libraries/ESP32/examples/Camera/CameraWebServer) — official：按照实际摄像头板配置引脚、PSRAM。
+- [Apple 家庭配件](https://support.apple.com/guide/iphone/iph125110541/ios) — official：添加兼容 Matter 配件；按系统及配件类别核对中枢要求。

@@ -2,14 +2,18 @@
 
 **让普通人第一次烧录成功，让 AI 读懂接线与代码。**
 
-AI 酋长 Andy 发起的开放式 ESP32 实战项目。当前版本 v0.1.0（2026-11-30）。
+AI 酋长 Andy 发起的开放式 ESP32 实战项目。当前版本 v0.2.0（热门实战扩展）。
 
 A practical ESP32-S3 learning project for beginners and AI agents, with independent code examples, wiring diagrams and machine-readable references. [GitHub Pages 发布入口](https://aipmandy.github.io/FreeESP32/)（已部署，独立公网与交互验收待补）。
 
-- 19 个独立代码例程、24 个学习主题、8 组芯片选型对比。
+- 23 个独立代码例程、34 个学习主题、8 组芯片选型对比。
 - 原创接线逻辑图、材料、步骤、预期结果、常见故障、机器可读 JSON。
 - 默认 S3，先 Arduino，后 ESP-IDF / MicroPython；AI 语音、视觉、Matter 等提供进阶路线。
 - 可选商业应用模块，不承诺收入。
+
+## 热门实战（网站优先）
+
+[直接进入 10 个热门项目](https://aipmandy.github.io/FreeESP32/#popular)：iPhone/iPad USB 外设、快捷指令、BLE HID、机器人小车、舵机关节、小智 AI、摄像头、Matter、iPad 仪表盘、循迹机器人。新增 4 个独立 Arduino 例程；5 条进阶路线以原始上游和实际板型为准。新增例程等待本次 CI 与实机验收。
 
 ## 立刻开始
 

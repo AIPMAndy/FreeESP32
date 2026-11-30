@@ -28,7 +28,9 @@ jobs:
       - run: |
           set -e
           for sketch in examples/arduino/*; do
-            arduino-cli compile --fqbn esp32:esp32:esp32s3 "$sketch"
+            fqbn=esp32:esp32:esp32s3
+            if [ "$(basename "$sketch")" = apple_usb_hid ]; then fqbn="$fqbn:USBMode=default"; fi
+            arduino-cli compile --fqbn "$fqbn" "$sketch"
           done
   esp-idf:
     runs-on: ubuntu-latest

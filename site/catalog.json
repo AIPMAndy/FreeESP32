@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "0.1.0",
+  "version": "v0.2.0",
   "reference_board": "ESP32-S3-DevKitC-1",
   "validation_policy": "代码为候选例程，未完成 MCU 编译或实机测试；不得宣称硬件已验证。",
   "cases": [
@@ -759,6 +759,228 @@
       "family": "arduino",
       "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
       "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/phone_dashboard"
+    },
+    {
+      "id": "apple_usb_hid",
+      "title": "iPhone / iPad：自制有线键盘与指针按钮",
+      "category": "苹果生态",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 25,
+      "parts": [
+        "ESP32-S3（具有原生 USB OTG 口的开发板）",
+        "两只常开按钮",
+        "USB-C 数据线或兼容配件适配器"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "按钮 A → GND"
+        ],
+        [
+          "GPIO5",
+          "按钮 B → GND"
+        ],
+        [
+          "原生 USB OTG",
+          "自有、已解锁的 iPhone / iPad"
+        ]
+      ],
+      "steps": [
+        "断电接按钮。Arduino IDE 选 ESP32S3 Dev Module，USB Mode 选择 USB-OTG (TinyUSB)，USB CDC On Boot 关闭；通过 USB-UART 口烧录。",
+        "烧录后先断开电脑及供电，再通过原生 USB OTG 口连接已解锁的本人 iPhone/iPad。需要时使用合规供电型适配器，避免多路 VBUS 反灌。",
+        "先打开备忘录并聚焦文本框，按 A 发送一次固定英文。",
+        "iPhone 指针测试：设置→辅助功能→触控→辅助触控，开启并连接兼容指针；iPad 按设备系统设置测试。按 B 移动少量距离。"
+      ],
+      "expected": "每次独立物理按键只发送固定文本或少量相对指针移动；上电不会自动发送。实际兼容性由 iOS/iPadOS、接口和配件权限决定。",
+      "debug": [
+        "未识别：检查原生 USB 口、USB-OTG 模式和数据线。",
+        "指针不可用：检查辅助功能、外设权限和兼容性；Lightning 设备可能需要适配器。",
+        "烧录失败：断开手机，回到 USB-UART 口，并按板卡手册恢复下载模式。"
+      ],
+      "code": "#include <Arduino.h>\n#if !defined(ARDUINO_USB_MODE) || ARDUINO_USB_MODE != 0\n#error Select USB-OTG (TinyUSB) mode\n#endif\n#include \"USB.h\"\n#include \"USBHIDKeyboard.h\"\n#include \"USBHIDMouse.h\"\nUSBHIDKeyboard keyboard;\nUSBHIDMouse mouse;\nconstexpr int A = 4, B = 5;\nbool lastA, lastB;\nvoid setup() {\n  pinMode(A, INPUT_PULLUP);\n  pinMode(B, INPUT_PULLUP);\n  keyboard.begin();\n  mouse.begin();\n  USB.begin();\n  delay(1200);\n  lastA = digitalRead(A);\n  lastB = digitalRead(B);\n}\nvoid loop() {\n  bool a = digitalRead(A), b = digitalRead(B);\n  if (lastA && !a) {\n    keyboard.print(\"Hello ESP32\");\n    keyboard.releaseAll();\n  }\n  if (lastB && !b) mouse.move(12, 0, 0);\n  lastA = a; lastB = b;\n  delay(50);\n}\n",
+      "source": 28,
+      "notes": "仅对自有或授权设备实验；不绕过锁屏、系统权限或应用沙盒，不提供触屏注入或静默后台控制。",
+      "validation": "新增：待 CI 编译、烧录及实机验收",
+      "path": "examples/arduino/apple_usb_hid/apple_usb_hid.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/usb.html",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3:USBMode=default examples/arduino/apple_usb_hid",
+      "board_options": "USBMode=default"
+    },
+    {
+      "id": "apple_shortcuts",
+      "title": "iPhone / iPad：快捷指令与 Siri 控制 LED",
+      "category": "苹果生态",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 25,
+      "parts": [
+        "外接 LED",
+        "330Ω 电阻",
+        "USB 数据线"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "330Ω → LED 阳极"
+        ],
+        [
+          "GND",
+          "LED 阴极"
+        ],
+        [
+          "iPhone / iPad Wi-Fi",
+          "ESP32 私有热点"
+        ]
+      ],
+      "steps": [
+        "断电接 LED。烧录后在 USB-UART 串口监视器（115200）读取随机热点密码与 Token。",
+        "iPhone/iPad 加入此热点，无互联网是正常现象；Safari 打开 http://192.168.4.1/ 确认设备状态。",
+        "快捷指令 App 新建：添加 URL（http://192.168.4.1/led），添加「获取 URL 内容」，展开选项，方法 POST；请求体选表单，添加文本字段 token（串口 Token）与 value（1）。",
+        "执行快捷指令观察 LED 点亮；复制一份并将 value 改为 0。可将快捷指令加入主屏幕或在自有设备上由 Siri 执行。",
+        "重启 ESP32 后密码及 Token 随机变化，重新连接并更新快捷指令。"
+      ],
+      "expected": "正确 Token + value=1/0 时返回 JSON 并点亮/熄灭 LED；错误 Token 或错误参数不改变状态。",
+      "debug": [
+        "请求失败：确认仍连接 ESP32 热点、允许局域网访问，排除 VPN 干扰。",
+        "403：核对 Token；400：请求体必须为表单，value 只能是 0 或 1。",
+        "LED 不亮：检查极性、330Ω 电阻及 GPIO4。"
+      ],
+      "code": "#include <Arduino.h>\n#include <WiFi.h>\n#include <WebServer.h>\n#include <esp_system.h>\nWebServer server(80);\nconstexpr int LED = 4;\nchar password[17], token[17];\nvoid randomHex(char *out) {\n  snprintf(out, 17, \"%08lx%08lx\", (unsigned long)esp_random(), (unsigned long)esp_random());\n}\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  digitalWrite(LED, LOW);\n  Serial.begin(115200);\n  WiFi.mode(WIFI_AP);\n  randomHex(password); randomHex(token);\n  if (!WiFi.softAP(\"FreeESP32-Shortcuts\", password, 1, 0, 1)) return;\n  Serial.printf(\"Wi-Fi: FreeESP32-Shortcuts\\nPassword: %s\\nToken: %s\\n\", password, token);\n  server.on(\"/\", HTTP_GET, []() {\n    server.send(200, \"application/json\", digitalRead(LED) ? \"{\\\"led\\\":1}\" : \"{\\\"led\\\":0}\");\n  });\n  server.on(\"/led\", HTTP_POST, []() {\n    if (server.arg(\"token\") != token) {\n      server.send(403, \"text/plain\", \"Forbidden\"); return;\n    }\n    String value = server.arg(\"value\");\n    if (value != \"0\" && value != \"1\") {\n      server.send(400, \"text/plain\", \"Invalid value\"); return;\n    }\n    digitalWrite(LED, value == \"1\" ? HIGH : LOW);\n    server.send(200, \"application/json\", value == \"1\" ? \"{\\\"led\\\":1}\" : \"{\\\"led\\\":0}\");\n  });\n  server.begin();\n}\nvoid loop() { server.handleClient(); delay(2); }\n",
+      "source": 26,
+      "notes": "仅限隔离本地实验网络；HTTP 不适合公网或敏感设备，勿把 Token 发布到截图、日志或共享快捷指令。",
+      "validation": "新增：待 CI 编译、烧录及实机验收",
+      "path": "examples/arduino/apple_shortcuts/apple_shortcuts.ino",
+      "family": "arduino",
+      "source_url": "https://support.apple.com/en-lamr/guide/shortcuts/apd58d46713f/ios",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/apple_shortcuts"
+    },
+    {
+      "id": "servo_robot",
+      "title": "机器人第一步：控制舵机关节",
+      "category": "机器人",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 25,
+      "parts": [
+        "SG90 或兼容小型 5V 舵机",
+        "稳压 5V 电源（满足实际堵转电流）",
+        "常开按钮"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "舵机信号线"
+        ],
+        [
+          "独立 5V",
+          "舵机 V+"
+        ],
+        [
+          "GND",
+          "舵机电源负极与 ESP32 共地"
+        ],
+        [
+          "GPIO5",
+          "按钮 → GND"
+        ]
+      ],
+      "steps": [
+        "断电接线；舵机使用独立符合规格的 5V 电源，不从 ESP32 的 3.3V 引脚取电。确认舵机接受 3.3V 信号。",
+        "取下舵机负载或舵盘，先只测空载。上电后舵机居中；按键在约 60° 和 120° 间切换。",
+        "通过改变脉宽理解关节角度，先标定实际舵机，不要直接扫满量程。"
+      ],
+      "expected": "舵机在两个安全范围内的目标位置之间切换；无卡死、持续异响或 ESP32 重启。",
+      "debug": [
+        "抖动或重启：检查独立电源容量、共地和线材。",
+        "角度有偏差：不同舵机脉宽映射不同，先空载标定。",
+        "舵机发热或机械卡住：立即断电，减小角度范围。"
+      ],
+      "code": "#include <Arduino.h>\nconstexpr int SERVO=4, BTN=5;\nbool last=true, side=false, ready=false;\nvoid pulse(unsigned us) {\n  // 50 Hz, 14-bit PWM, 20 ms period.\n  if (ready) ledcWrite(SERVO, (uint32_t)us * 16383UL / 20000UL);\n}\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  ready=ledcAttach(SERVO, 50, 14);\n  pulse(1500);\n  last=digitalRead(BTN);\n}\nvoid loop() {\n  bool v=digitalRead(BTN);\n  if (last && !v) { side=!side; pulse(side ? 1200 : 1800); }\n  last=v;\n  delay(50);\n}\n",
+      "source": 4,
+      "notes": "仅用于低压、小型空载教学关节；不控制夹持人体或重载机构。",
+      "validation": "新增：待 CI 编译、烧录及实机验收",
+      "path": "examples/arduino/servo_robot/servo_robot.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/servo_robot"
+    },
+    {
+      "id": "robot_car",
+      "title": "iPhone / iPad 遥控双轮机器人小车",
+      "category": "机器人",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 50,
+      "parts": [
+        "TB6612FNG 双路驱动模块",
+        "两个小型减速直流电机及底盘",
+        "符合电机与驱动额定值的独立低压电源",
+        "STBY 10kΩ 下拉电阻"
+      ],
+      "wires": [
+        [
+          "GPIO4 / GPIO5",
+          "AIN1 / AIN2"
+        ],
+        [
+          "GPIO6 / GPIO7",
+          "BIN1 / BIN2"
+        ],
+        [
+          "GPIO8 / GPIO9",
+          "PWMA / PWMB"
+        ],
+        [
+          "GPIO10",
+          "STBY（另接 10kΩ 到 GND）"
+        ],
+        [
+          "3.3V",
+          "驱动 VCC（逻辑）"
+        ],
+        [
+          "电机电源正极",
+          "VM（核对额定值）"
+        ],
+        [
+          "GND",
+          "ESP32、驱动和电机电源负极共地"
+        ],
+        [
+          "AO1 / AO2",
+          "左电机"
+        ],
+        [
+          "BO1 / BO2",
+          "右电机"
+        ]
+      ],
+      "steps": [
+        "断电接线，装好 STBY 下拉，电机使用独立低压电源。先将车轮架空，准备可直接断开电机电源的开关。",
+        "烧录并查看串口 115200；读取私有 Wi-Fi 密码。先保持电机电源关闭，连接热点 FreeESP32-Robot。",
+        "Safari 打开 http://192.168.4.1/，每次点击一个方向只运行约 250ms 后关闭驱动；停止按钮关闭驱动。",
+        "先在架空状态验证方向与停止；如左右相反，断电调整对应电机接线。只在空旷地面低速实验，有人值守。"
+      ],
+      "expected": "每次授权方向指令触发一个固定短脉冲（约 250ms），随后 STBY 拉低；无指令时电机保持停止。不是持续速度控制或安全级控制系统。",
+      "debug": [
+        "不动：检查 VM、VCC、STBY、共地、PWM。",
+        "单边反向：断电调换该电机两根线。",
+        "电机复位/发热：立即停机，检查电源容量、驱动电流及机械卡滞。"
+      ],
+      "code": "#include <Arduino.h>\n#include <WiFi.h>\n#include <WebServer.h>\n#include <esp_system.h>\nWebServer server(80);\nconstexpr int A1=4,A2=5,B1=6,B2=7,PA=8,PB=9,ST=10;\nchar pass[17], token[17];\nbool ready=false;\nvoid randomHex(char *p) {\n  snprintf(p,17,\"%08lx%08lx\",(unsigned long)esp_random(),(unsigned long)esp_random());\n}\nvoid stopMotors() {\n  digitalWrite(ST, LOW);\n  if (ready) { ledcWrite(PA,0); ledcWrite(PB,0); }\n}\nvoid dir(int p,int q,int d) {\n  digitalWrite(p,d>0); digitalWrite(q,d<0);\n}\nvoid pulse(int a,int b) {\n  stopMotors();\n  if (!ready) return;\n  dir(A1,A2,a); dir(B1,B2,b);\n  ledcWrite(PA,85); ledcWrite(PB,85);\n  digitalWrite(ST,HIGH);\n  delay(250);  // bounded pulse; no indefinite motion\n  stopMotors();\n}\nvoid setup() {\n  pinMode(ST,OUTPUT); digitalWrite(ST,LOW);\n  for (int p : {A1,A2,B1,B2}) { pinMode(p,OUTPUT); digitalWrite(p,LOW); }\n  bool pa=ledcAttach(PA,1000,8), pb=ledcAttach(PB,1000,8);\n  ready=pa&&pb;\n  stopMotors();\n  Serial.begin(115200);\n  WiFi.mode(WIFI_AP); randomHex(pass); randomHex(token);\n  if (!WiFi.softAP(\"FreeESP32-Robot\",pass,1,0,1)) return;\n  Serial.printf(\"Wi-Fi: FreeESP32-Robot\\nPassword: %s\\n\",pass);\n  server.on(\"/\",HTTP_GET,[](){\n    String page=\"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>FreeESP32 Robot</title><style>body{font:22px system-ui;text-align:center;padding:20px}button{font:inherit;padding:14px;margin:8px;border-radius:16px}</style><h1>Robot</h1><p>Each tap moves for 250 ms</p><form method=post action=/move><input type=hidden name=token value='\";\n    page+=token; page+=\"'>\";\n    page+=\"<button name=d value=f>Forward</button><br><button name=d value=l>Left</button><button name=d value=s>Stop</button><button name=d value=r>Right</button><br><button name=d value=b>Back</button></form>\";\n    server.sendHeader(\"Cache-Control\",\"no-store\");\n    server.send(200,\"text/html\",page);\n  });\n  server.on(\"/move\",HTTP_POST,[](){\n    if(server.arg(\"token\")!=token){server.send(403,\"text/plain\",\"Forbidden\");return;}\n    String d=server.arg(\"d\");\n    if(d==\"f\")pulse(1,1);else if(d==\"b\")pulse(-1,-1);\n    else if(d==\"l\")pulse(-1,1);else if(d==\"r\")pulse(1,-1);\n    else if(d==\"s\")stopMotors();else{server.send(400,\"text/plain\",\"Bad command\");return;}\n    server.sendHeader(\"Location\",\"/\");server.send(303,\"text/plain\",\"\");\n  });\n  server.begin();\n}\nvoid loop(){server.handleClient();delay(2);}\n",
+      "source": 30,
+      "notes": "只做低压桌面小车；不要用于重载车辆、载人设备或安全联锁。硬件断电开关和 STBY 下拉不可省略；短脉冲并非安全认证。",
+      "validation": "新增：待 CI 编译、烧录及实机验收",
+      "path": "examples/arduino/robot_car/robot_car.ino",
+      "family": "arduino",
+      "source_url": "https://toshiba.semicon-storage.com/us/semiconductor/product/motor-driver-ics/brushed-dc-motor-driver-ics/detail.TB6612FNG.html",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/robot_car"
     }
   ],
   "boards": [
@@ -1035,6 +1257,96 @@
       "acceptance": "所有案例可追溯到代码路径和来源。",
       "example_id": "idf_blink",
       "source_index": 0
+    },
+    {
+      "id": "popular_shortcuts",
+      "label": "热门实战 / 01 · iPhone / iPad",
+      "title": "让 Siri 控制你的设备。",
+      "body": "快捷指令 → 本地 HTTP → ESP32。无需编写 iOS App。 材料：S3、LED、330Ω 电阻。步骤：接好 LED 并烧录专用 API 固件。；连接设备热点，在快捷指令中建立 POST 表单请求。；运行开灯和关灯，验证无 Token 的请求会被拒绝。。边界：这是手机控制 ESP32，不是绕过 iOS 权限。",
+      "acceptance": "按关联实验预期结果记录编译、烧录和实际动作。",
+      "example_id": "apple_shortcuts",
+      "source_index": 26
+    },
+    {
+      "id": "popular_hid",
+      "label": "热门实战 / 02 · Apple 外设",
+      "title": "做一个 iPhone / iPad 遥控外设。",
+      "body": "USB HID 键盘、鼠标、物理按钮；也可在 Mac 测试。 材料：S3 原生 USB OTG、按钮、数据线。步骤：烧录 USB HID 固件，使用 TinyUSB 模式。；连接本人已解锁的设备，打开备忘录。；按按钮输入固定文字，再通过系统辅助功能验证指针。。边界：仅适用兼容外设与授权设备；不能获得任意触屏、锁屏或后台控制权限。",
+      "acceptance": "按关联实验预期结果记录编译、烧录和实际动作。",
+      "example_id": "apple_usb_hid",
+      "source_index": 28
+    },
+    {
+      "id": "popular_ble",
+      "label": "热门实战 / 03 · 无线外设",
+      "title": "无线翻页器与媒体控制器。",
+      "body": "BLE HID 连接 iPhone / iPad / Mac。 材料：S3、按键、ESP-IDF。步骤：先运行 BLE GATT 状态读取，验证手机可发现设备。；打开官方 esp_hid_device 示例，选 S3 目标及 BLE HID 角色；按示例构建烧录。；从系统蓝牙设置主动配对；先在自己设备上测试少量键盘输入。媒体键与翻页由应用支持情况决定。。边界：GATT 读写不等于 HID。当前不附独立 BLE HID 固件；以官方示例和实机配对结果为准。",
+      "acceptance": "完成关联基础实验并独立记录目标项目实测，不把路线当成通过验收。",
+      "example_id": "ble_read",
+      "source_index": 4
+    },
+    {
+      "id": "popular_car",
+      "label": "热门实战 / 04 · 机器人",
+      "title": "第一辆手机遥控小车。",
+      "body": "Safari 操作前后左右，短脉冲自动停机。 材料：S3、TB6612FNG、两电机、独立低压电源。步骤：按电机驱动接线图连接并架空车轮。；连接小车私有 Wi-Fi，打开 Safari 控制页。；逐个测试前后左右与自动停止，再到空旷地面低速试验。。边界：保留独立电源开关与 STBY 下拉；仅限低压玩具。",
+      "acceptance": "按关联实验预期结果记录编译、烧录和实际动作。",
+      "example_id": "robot_car",
+      "source_index": 30
+    },
+    {
+      "id": "popular_arm",
+      "label": "热门实战 / 05 · 机器人",
+      "title": "从一个舵机到机械臂。",
+      "body": "理解 PWM 与角度，逐步扩展机械臂和云台。 材料：S3、SG90 兼容舵机、独立电源、按钮。步骤：空载连接一个舵机，按键切换两个保守脉宽。；记录实际角度与机械极限。；扩展到两关节前重新核对供电、机械限位和空间；多轴规划为后续任务。。边界：不能直接连接重载机械或夹持人体；本例仅一个空载关节。",
+      "acceptance": "按关联实验预期结果记录编译、烧录和实际动作。",
+      "example_id": "servo_robot",
+      "source_index": 4
+    },
+    {
+      "id": "popular_voice",
+      "label": "热门实战 / 06 · AI 硬件",
+      "title": "把小智 AI 放到桌面。",
+      "body": "让硬件听见你，说出回答，再连接可控工具。 材料：上游明确支持的 S3 带麦克风/扬声器板、Wi-Fi。步骤：先跑 I²S 音量检测，确认麦克风工作；本实验尚未接入语音对话。；在小智项目板型列表与 Releases 核对精确型号、版本和固件；不要混刷。；按上游说明配置网络、激活与服务器；完成一次问答，再考虑 MCP 连接低风险、白名单设备。。边界：第三方服务和联网成本以实际为准；不上传未经授权的音频，工具调用需权限校验。",
+      "acceptance": "完成关联基础实验并独立记录目标项目实测，不把路线当成通过验收。",
+      "example_id": "idf_mic_rms",
+      "source_index": 7
+    },
+    {
+      "id": "popular_camera",
+      "label": "热门实战 / 07 · 端侧视觉",
+      "title": "手机看 ESP32 摄像头。",
+      "body": "本地摄像头网页、宠物观察与视觉实验。 材料：明确支持的 ESP32-S3 摄像头板或 ESP32-CAM、足够电源。步骤：核对板型、摄像头型号、引脚配置及 PSRAM。；在对应 Arduino-ESP32 版本的 CameraWebServer 示例里选择正确板型，配置私有网络后烧录。；通过串口读取 IP，用 Safari 在同一隔离网络打开；先验证静态图，再验证视频。。边界：仅拍摄获授权的空间；不映射公网，不作为安防承诺。",
+      "acceptance": "完成关联基础实验并独立记录目标项目实测，不把路线当成通过验收。",
+      "example_id": "wifi_scan",
+      "source_index": 4
+    },
+    {
+      "id": "popular_home",
+      "label": "热门实战 / 08 · 智能家居",
+      "title": "让 Apple 家庭认识 ESP32。",
+      "body": "Matter 灯具与 Home Assistant 的本地自动化。 材料：受支持的 ESP32 板、低压 LED、兼容家庭网络。步骤：先跑手机控制 LED 的入门实验。；选择 ESP-Matter 与其匹配 ESP-IDF，构建官方 lighting-app，核对板型与分区。；按日志得到配网信息，在 Apple 家庭中添加兼容 Matter 配件；中枢、Thread 与 Wi-Fi 要求依设备和系统核对。。边界：网页灯不等于已认证 Matter 设备；只做低压原型，不改市电。",
+      "acceptance": "完成关联基础实验并独立记录目标项目实测，不把路线当成通过验收。",
+      "example_id": "web_led",
+      "source_index": 4
+    },
+    {
+      "id": "popular_dashboard",
+      "label": "热门实战 / 09 · 无需 App",
+      "title": "把 iPad 变成物联网仪表盘。",
+      "body": "Safari 实时查看设备传感器数据。 材料：S3、电位器模拟传感器、数据线。步骤：先跑 ADC 电位器实验，再烧录综合仪表盘。；手机连实验网络，Safari 打开板卡 IP。；旋转电位器观察数据刷新；再替换为实际 I²C 传感器并校准单位。。边界：模拟值不是实际温湿度测量；不接公网。",
+      "acceptance": "按关联实验预期结果记录编译、烧录和实际动作。",
+      "example_id": "phone_dashboard",
+      "source_index": 4
+    },
+    {
+      "id": "popular_line",
+      "label": "热门实战 / 10 · 自主机器人",
+      "title": "从遥控进阶到自动循迹。",
+      "body": "传感器读数 → 控制规则 → 电机，构建最小自主系统。 材料：小车、兼容 3.3V 的反射式循迹传感器、独立电源。步骤：先完成小车方向与停止实测。；独立读取左右传感器，分别记录黑白表面的实际值、距离和光照影响。；先架空测试左偏/右偏/丢线停止规则，之后才在封闭场地低速实验；独立停止机制必须保留。。边界：尚未提供完整循迹固件；不得用于道路、载人或危险环境。",
+      "acceptance": "完成关联基础实验并独立记录目标项目实测，不把路线当成通过验收。",
+      "example_id": "robot_car",
+      "source_index": 30
     }
   ],
   "sources": [
@@ -1193,6 +1505,230 @@
       "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html",
       "status": "official",
       "note": "核对板卡版本；v1.1 RGB GPIO38，v1.0 GPIO48"
+    },
+    {
+      "name": "Apple 快捷指令 API 请求",
+      "url": "https://support.apple.com/en-lamr/guide/shortcuts/apd58d46713f/ios",
+      "status": "official",
+      "note": "获取 URL 内容支持 GET、POST、表单和 JSON。"
+    },
+    {
+      "name": "Apple iPhone 辅助触控",
+      "url": "https://support.apple.com/en-lamr/guide/iphone/iph96b21954/26/ios/26",
+      "status": "official",
+      "note": "在辅助触控中连接兼容 USB 或 Bluetooth 指针。"
+    },
+    {
+      "name": "Arduino ESP32 USB Device API",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/usb.html",
+      "status": "official",
+      "note": "S3 原生 USB OTG 支持 HID 键盘、鼠标。"
+    },
+    {
+      "name": "ESP-IDF HID Device 示例",
+      "url": "https://github.com/espressif/esp-idf/tree/master/examples/bluetooth/esp_hid_device",
+      "status": "official",
+      "note": "BLE HID 外设角色；选择支持的目标及 SDK 分支。"
+    },
+    {
+      "name": "TB6612FNG 电机驱动数据手册",
+      "url": "https://toshiba.semicon-storage.com/us/semiconductor/product/motor-driver-ics/brushed-dc-motor-driver-ics/detail.TB6612FNG.html",
+      "status": "official",
+      "note": "核对驱动电压、电流、STBY 及电机额定值。"
+    },
+    {
+      "name": "小智 AI 开源硬件",
+      "url": "https://github.com/78/xiaozhi-esp32",
+      "status": "upstream",
+      "note": "按板型匹配固件；当前主线要求 ESP-IDF 6.0.1 及以上。"
+    },
+    {
+      "name": "Espressif Arduino Camera 示例",
+      "url": "https://github.com/espressif/arduino-esp32/tree/master/libraries/ESP32/examples/Camera/CameraWebServer",
+      "status": "official",
+      "note": "按照实际摄像头板配置引脚、PSRAM。"
+    },
+    {
+      "name": "Apple 家庭配件",
+      "url": "https://support.apple.com/guide/iphone/iph125110541/ios",
+      "status": "official",
+      "note": "添加兼容 Matter 配件；按系统及配件类别核对中枢要求。"
+    }
+  ],
+  "popular_projects": [
+    {
+      "id": "p-shortcuts",
+      "tag": "01 · iPhone / iPad",
+      "title": "让 Siri 控制你的设备。",
+      "sub": "快捷指令 → 本地 HTTP → ESP32。无需编写 iOS App。",
+      "kind": "原创代码",
+      "time": "25 分钟",
+      "art": "phone",
+      "lab": "apple_shortcuts",
+      "parts": "S3、LED、330Ω 电阻",
+      "steps": [
+        "接好 LED 并烧录专用 API 固件。",
+        "连接设备热点，在快捷指令中建立 POST 表单请求。",
+        "运行开灯和关灯，验证无 Token 的请求会被拒绝。"
+      ],
+      "boundary": "这是手机控制 ESP32，不是绕过 iOS 权限。"
+    },
+    {
+      "id": "p-hid",
+      "tag": "02 · Apple 外设",
+      "title": "做一个 iPhone / iPad 遥控外设。",
+      "sub": "USB HID 键盘、鼠标、物理按钮；也可在 Mac 测试。",
+      "kind": "原创代码",
+      "time": "25 分钟",
+      "art": "keyboard",
+      "lab": "apple_usb_hid",
+      "parts": "S3 原生 USB OTG、按钮、数据线",
+      "steps": [
+        "烧录 USB HID 固件，使用 TinyUSB 模式。",
+        "连接本人已解锁的设备，打开备忘录。",
+        "按按钮输入固定文字，再通过系统辅助功能验证指针。"
+      ],
+      "boundary": "仅适用兼容外设与授权设备；不能获得任意触屏、锁屏或后台控制权限。"
+    },
+    {
+      "id": "p-ble",
+      "tag": "03 · 无线外设",
+      "title": "无线翻页器与媒体控制器。",
+      "sub": "BLE HID 连接 iPhone / iPad / Mac。",
+      "kind": "上游实操路线",
+      "time": "进阶",
+      "art": "wireless",
+      "lab": "ble_read",
+      "url": "https://github.com/espressif/esp-idf/tree/master/examples/bluetooth/esp_hid_device",
+      "parts": "S3、按键、ESP-IDF",
+      "steps": [
+        "先运行 BLE GATT 状态读取，验证手机可发现设备。",
+        "打开官方 esp_hid_device 示例，选 S3 目标及 BLE HID 角色；按示例构建烧录。",
+        "从系统蓝牙设置主动配对；先在自己设备上测试少量键盘输入。媒体键与翻页由应用支持情况决定。"
+      ],
+      "boundary": "GATT 读写不等于 HID。当前不附独立 BLE HID 固件；以官方示例和实机配对结果为准。"
+    },
+    {
+      "id": "p-car",
+      "tag": "04 · 机器人",
+      "title": "第一辆手机遥控小车。",
+      "sub": "Safari 操作前后左右，短脉冲自动停机。",
+      "kind": "原创代码",
+      "time": "50 分钟",
+      "art": "car",
+      "lab": "robot_car",
+      "parts": "S3、TB6612FNG、两电机、独立低压电源",
+      "steps": [
+        "按电机驱动接线图连接并架空车轮。",
+        "连接小车私有 Wi-Fi，打开 Safari 控制页。",
+        "逐个测试前后左右与自动停止，再到空旷地面低速试验。"
+      ],
+      "boundary": "保留独立电源开关与 STBY 下拉；仅限低压玩具。"
+    },
+    {
+      "id": "p-arm",
+      "tag": "05 · 机器人",
+      "title": "从一个舵机到机械臂。",
+      "sub": "理解 PWM 与角度，逐步扩展机械臂和云台。",
+      "kind": "原创代码",
+      "time": "25 分钟",
+      "art": "arm",
+      "lab": "servo_robot",
+      "parts": "S3、SG90 兼容舵机、独立电源、按钮",
+      "steps": [
+        "空载连接一个舵机，按键切换两个保守脉宽。",
+        "记录实际角度与机械极限。",
+        "扩展到两关节前重新核对供电、机械限位和空间；多轴规划为后续任务。"
+      ],
+      "boundary": "不能直接连接重载机械或夹持人体；本例仅一个空载关节。"
+    },
+    {
+      "id": "p-voice",
+      "tag": "06 · AI 硬件",
+      "title": "把小智 AI 放到桌面。",
+      "sub": "让硬件听见你，说出回答，再连接可控工具。",
+      "kind": "上游实操路线",
+      "time": "进阶",
+      "art": "voice",
+      "lab": "idf_mic_rms",
+      "url": "https://github.com/78/xiaozhi-esp32",
+      "parts": "上游明确支持的 S3 带麦克风/扬声器板、Wi-Fi",
+      "steps": [
+        "先跑 I²S 音量检测，确认麦克风工作；本实验尚未接入语音对话。",
+        "在小智项目板型列表与 Releases 核对精确型号、版本和固件；不要混刷。",
+        "按上游说明配置网络、激活与服务器；完成一次问答，再考虑 MCP 连接低风险、白名单设备。"
+      ],
+      "boundary": "第三方服务和联网成本以实际为准；不上传未经授权的音频，工具调用需权限校验。"
+    },
+    {
+      "id": "p-camera",
+      "tag": "07 · 端侧视觉",
+      "title": "手机看 ESP32 摄像头。",
+      "sub": "本地摄像头网页、宠物观察与视觉实验。",
+      "kind": "上游实操路线",
+      "time": "进阶",
+      "art": "camera",
+      "lab": "wifi_scan",
+      "url": "https://github.com/espressif/arduino-esp32/tree/master/libraries/ESP32/examples/Camera/CameraWebServer",
+      "parts": "明确支持的 ESP32-S3 摄像头板或 ESP32-CAM、足够电源",
+      "steps": [
+        "核对板型、摄像头型号、引脚配置及 PSRAM。",
+        "在对应 Arduino-ESP32 版本的 CameraWebServer 示例里选择正确板型，配置私有网络后烧录。",
+        "通过串口读取 IP，用 Safari 在同一隔离网络打开；先验证静态图，再验证视频。"
+      ],
+      "boundary": "仅拍摄获授权的空间；不映射公网，不作为安防承诺。"
+    },
+    {
+      "id": "p-home",
+      "tag": "08 · 智能家居",
+      "title": "让 Apple 家庭认识 ESP32。",
+      "sub": "Matter 灯具与 Home Assistant 的本地自动化。",
+      "kind": "上游实操路线",
+      "time": "进阶",
+      "art": "home",
+      "lab": "web_led",
+      "url": "https://github.com/espressif/esp-matter",
+      "parts": "受支持的 ESP32 板、低压 LED、兼容家庭网络",
+      "steps": [
+        "先跑手机控制 LED 的入门实验。",
+        "选择 ESP-Matter 与其匹配 ESP-IDF，构建官方 lighting-app，核对板型与分区。",
+        "按日志得到配网信息，在 Apple 家庭中添加兼容 Matter 配件；中枢、Thread 与 Wi-Fi 要求依设备和系统核对。"
+      ],
+      "boundary": "网页灯不等于已认证 Matter 设备；只做低压原型，不改市电。"
+    },
+    {
+      "id": "p-dashboard",
+      "tag": "09 · 无需 App",
+      "title": "把 iPad 变成物联网仪表盘。",
+      "sub": "Safari 实时查看设备传感器数据。",
+      "kind": "现有原创代码",
+      "time": "30 分钟",
+      "art": "screen",
+      "lab": "phone_dashboard",
+      "parts": "S3、电位器模拟传感器、数据线",
+      "steps": [
+        "先跑 ADC 电位器实验，再烧录综合仪表盘。",
+        "手机连实验网络，Safari 打开板卡 IP。",
+        "旋转电位器观察数据刷新；再替换为实际 I²C 传感器并校准单位。"
+      ],
+      "boundary": "模拟值不是实际温湿度测量；不接公网。"
+    },
+    {
+      "id": "p-line",
+      "tag": "10 · 自主机器人",
+      "title": "从遥控进阶到自动循迹。",
+      "sub": "传感器读数 → 控制规则 → 电机，构建最小自主系统。",
+      "kind": "组合进阶路线",
+      "time": "进阶",
+      "art": "track",
+      "lab": "robot_car",
+      "parts": "小车、兼容 3.3V 的反射式循迹传感器、独立电源",
+      "steps": [
+        "先完成小车方向与停止实测。",
+        "独立读取左右传感器，分别记录黑白表面的实际值、距离和光照影响。",
+        "先架空测试左偏/右偏/丢线停止规则，之后才在封闭场地低速实验；独立停止机制必须保留。"
+      ],
+      "boundary": "尚未提供完整循迹固件；不得用于道路、载人或危险环境。"
     }
   ]
 }
