@@ -1,0 +1,2 @@
+# FreeESP32
+> 零基础 ESP32 入门与 AI 硬件实战。阅读 [AI 规则](AGENTS.md) 和 [案例目录](catalog.json)。

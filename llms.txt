@@ -1,0 +1,8 @@
+# FreeESP32
+> 面向零基础用户与 AI 的 ESP32 实操知识库。参考板 ESP32-S3-DevKitC-1。
+- [AI 规则](AGENTS.md)
+- [案例目录](data/catalog.json)
+- [快速开始](docs/quickstart.md)
+- [来源](docs/sources.md)
+- [实机验收](docs/hardware-test-template.md)
+- [网站](index.html)

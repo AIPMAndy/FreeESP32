@@ -1,0 +1,1198 @@
+{
+  "schema_version": "1.0",
+  "version": "0.1.0",
+  "reference_board": "ESP32-S3-DevKitC-1",
+  "validation_policy": "代码为候选例程，未完成 MCU 编译或实机测试；不得宣称硬件已验证。",
+  "cases": [
+    {
+      "id": "serial_hello",
+      "title": "串口 Hello：第一次烧录",
+      "category": "基础",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 10,
+      "parts": [
+        "ESP32-S3 开发板",
+        "USB 数据线"
+      ],
+      "wires": [],
+      "steps": [
+        "通过 USB-UART 连接电脑；Arduino IDE 选择 ESP32S3 Dev Module。",
+        "上传程序；串口监视器设为 115200。",
+        "观察连续心跳日志，证明烧录、启动、串口链路均正常。"
+      ],
+      "expected": "每秒输出 hello ESP32-S3 与运行毫秒数。",
+      "debug": [
+        "无端口：换数据线、核对 USB-UART 芯片驱动。",
+        "乱码：监视器改为 115200；如使用原生 USB，核对 USB CDC On Boot 设置。"
+      ],
+      "code": "#include <Arduino.h>\nvoid setup() { Serial.begin(115200); }\nvoid loop() {\n  Serial.printf(\"hello ESP32-S3 uptime_ms=%lu\\n\", (unsigned long)millis());\n  delay(1000);\n}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/serial_hello/serial_hello.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/serial_hello"
+    },
+    {
+      "id": "blink",
+      "title": "外接 LED：数字输出",
+      "category": "基础",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 10,
+      "parts": [
+        "红色 LED",
+        "330Ω 电阻",
+        "杜邦线"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "330Ω → LED 阳极（长脚）"
+        ],
+        [
+          "GND",
+          "LED 阴极（短脚）"
+        ]
+      ],
+      "steps": [
+        "断电接线，LED 串联电阻。",
+        "上传程序，GPIO4 每 500ms 翻转。",
+        "验收 10 个周期；断电后再拆线。"
+      ],
+      "expected": "LED 亮 0.5 秒、灭 0.5 秒，持续闪烁。",
+      "debug": [
+        "LED 不亮：检查极性、电阻、GND 和 GPIO 编号。",
+        "板载 RGB 灯不是普通 LED，不要套用数字输出。"
+      ],
+      "code": "#include <Arduino.h>\nconstexpr int LED_PIN = 4;\nvoid setup() { pinMode(LED_PIN, OUTPUT); }\nvoid loop() { digitalWrite(LED_PIN, HIGH); delay(500); digitalWrite(LED_PIN, LOW); delay(500); }\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/blink/blink.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/blink"
+    },
+    {
+      "id": "button",
+      "title": "按钮去抖：稳定的输入事件",
+      "category": "基础",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 15,
+      "parts": [
+        "轻触按钮",
+        "外接 LED",
+        "330Ω 电阻"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "330Ω → LED 阳极（长脚）"
+        ],
+        [
+          "GND",
+          "LED 阴极（短脚）"
+        ],
+        [
+          "GPIO5",
+          "按钮一端"
+        ],
+        [
+          "GND",
+          "按钮另一端"
+        ]
+      ],
+      "steps": [
+        "确认四脚按钮的导通关系。",
+        "使用内部上拉，按下读 LOW。",
+        "上传，连续按十次，观察一次按压只翻转一次。"
+      ],
+      "expected": "每次有效按压切换 LED，串口打印 pressed。",
+      "debug": [
+        "持续触发：检查按钮对角/同侧导通及接线。",
+        "不要使用 delay 代替复杂任务的状态机；这里使用 millis 去抖。"
+      ],
+      "code": "#include <Arduino.h>\nconstexpr int BTN=5, LED=4;\nbool lastRaw=HIGH, stable=HIGH, light=false;\nuint32_t changed=0;\nvoid setup(){Serial.begin(115200); pinMode(BTN,INPUT_PULLUP); pinMode(LED,OUTPUT); digitalWrite(LED,LOW);}\nvoid loop(){\n  bool raw=digitalRead(BTN);\n  if(raw!=lastRaw){lastRaw=raw; changed=millis();}\n  if(raw!=stable && (uint32_t)(millis()-changed)>=30){\n    stable=raw;\n    if(stable==LOW){light=!light; digitalWrite(LED,light); Serial.println(\"pressed\");}\n  }\n  delay(1);\n}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/button/button.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/button"
+    },
+    {
+      "id": "pwm",
+      "title": "PWM 呼吸灯：连续控制",
+      "category": "基础",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 15,
+      "parts": [
+        "红色 LED",
+        "330Ω 电阻"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "330Ω → LED 阳极（长脚）"
+        ],
+        [
+          "GND",
+          "LED 阴极（短脚）"
+        ]
+      ],
+      "steps": [
+        "接线同 Blink。",
+        "使用 Arduino 3.x 的 ledcAttach(pin,freq,resolution)。",
+        "观察渐亮渐暗，不把 PWM 输出当作真正模拟电压。"
+      ],
+      "expected": "LED 每个周期平滑改变亮度。",
+      "debug": [
+        "编译缺少 ledcAttach：核对 Arduino 核心是否 3.x。",
+        "频率与分辨率有上限，检查 attach 返回值。"
+      ],
+      "code": "#include <Arduino.h>\nconstexpr int LED=4;\nvoid setup(){Serial.begin(115200); if(!ledcAttach(LED,5000,8)){Serial.println(\"LEDC init failed\"); while(true) delay(1000);}}\nvoid loop(){\n for(int v=0;v<=255;v++){ledcWrite(LED,v); delay(5);}\n for(int v=254;v>=0;v--){ledcWrite(LED,v); delay(5);}\n}\n",
+      "source": 6,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/pwm/pwm.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/pwm"
+    },
+    {
+      "id": "adc",
+      "title": "ADC 电位器：读取模拟量",
+      "category": "传感器",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 20,
+      "parts": [
+        "10kΩ 电位器",
+        "杜邦线"
+      ],
+      "wires": [
+        [
+          "3V3",
+          "电位器一端"
+        ],
+        [
+          "GND",
+          "电位器另一端"
+        ],
+        [
+          "GPIO6",
+          "电位器中间滑动端"
+        ]
+      ],
+      "steps": [
+        "接入 3.3V 供电，绝不能用 5V 驱动 ADC。",
+        "转动电位器观察原始值和估计毫伏数。",
+        "采集低/中/高三组值，接受非线性与端点饱和。"
+      ],
+      "expected": "raw 和 mv 随旋钮变化；不是校准仪表。",
+      "debug": [
+        "固定 0：核对中间端与公共地。",
+        "波动大：短线、合理供电、均值/中值滤波；精度需求用校准或外部 ADC。"
+      ],
+      "code": "#include <Arduino.h>\nconstexpr int ADC=6;\nvoid setup(){Serial.begin(115200); analogReadResolution(12);}\nvoid loop(){\n uint32_t raw=0,mv=0;\n for(int i=0;i<16;i++){raw+=analogRead(ADC); mv+=analogReadMilliVolts(ADC); delay(2);}\n Serial.printf(\"raw=%lu mv=%lu\\n\",(unsigned long)(raw/16),(unsigned long)(mv/16)); delay(250);\n}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/adc/adc.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/adc"
+    },
+    {
+      "id": "i2c_scan",
+      "title": "I²C 扫描：发现传感器和屏幕",
+      "category": "传感器",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 15,
+      "parts": [
+        "3.3V I²C 模块，例如 OLED",
+        "必要时 4.7kΩ 上拉电阻"
+      ],
+      "wires": [
+        [
+          "3V3",
+          "I²C 模块 VCC（确认支持 3.3V）"
+        ],
+        [
+          "GND",
+          "模块 GND"
+        ],
+        [
+          "GPIO8",
+          "模块 SDA"
+        ],
+        [
+          "GPIO9",
+          "模块 SCL"
+        ]
+      ],
+      "steps": [
+        "确认 SDA/SCL 上拉至 3.3V，不是 5V；模块自带上拉时无需重复加。",
+        "上传扫描程序，检查 7 位地址。",
+        "记录地址与模块数据手册，再选择驱动。"
+      ],
+      "expected": "输出找到的十六进制地址，例如 0x3C（取决于模块）。",
+      "debug": [
+        "未发现：交换检查 SDA/SCL，测供电，缩短线。",
+        "多个模块：排查地址冲突；需要时使用 I²C 多路复用。"
+      ],
+      "code": "#include <Arduino.h>\n#include <Wire.h>\nvoid setup(){Serial.begin(115200); Wire.begin(8,9,100000);}\nvoid loop(){\n int found=0;\n for(uint8_t a=8;a<120;a++){\n  Wire.beginTransmission(a); uint8_t err=Wire.endTransmission();\n  if(err==0){Serial.printf(\"I2C 0x%02X\\n\",a);found++;}\n }\n Serial.printf(\"found=%d\\n\",found); delay(2000);\n}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/i2c_scan/i2c_scan.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/i2c_scan"
+    },
+    {
+      "id": "uart_loopback",
+      "title": "UART 回环：验证串行数据",
+      "category": "通信",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 15,
+      "parts": [
+        "杜邦线"
+      ],
+      "wires": [
+        [
+          "GPIO17（TX）",
+          "GPIO18（RX）"
+        ]
+      ],
+      "steps": [
+        "断电将 TX 与 RX 连接；仅在同一板上回环。",
+        "上传并观察串口监视器。",
+        "拔掉回环线前断电，确认超时路径。"
+      ],
+      "expected": "每秒显示 PASS 与回环文本。",
+      "debug": [
+        "乱码：双方波特率一致，核对 RX/TX。",
+        "外部模块必须共地且电平兼容，RS-232 不得直连。"
+      ],
+      "code": "#include <Arduino.h>\nvoid setup(){Serial.begin(115200); Serial1.begin(9600,SERIAL_8N1,18,17); Serial1.setTimeout(200);}\nvoid loop(){\n while(Serial1.available()) Serial1.read();\n Serial1.println(\"FREEESP32\");\n String s=Serial1.readStringUntil('\\n'); s.trim();\n Serial.printf(\"%s: %s\\n\",s==\"FREEESP32\"?\"PASS\":\"FAIL\",s.c_str()); delay(1000);\n}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/uart_loopback/uart_loopback.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/uart_loopback"
+    },
+    {
+      "id": "spi_loopback",
+      "title": "SPI 回环：理解 MOSI/MISO",
+      "category": "通信",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 20,
+      "parts": [
+        "杜邦线"
+      ],
+      "wires": [
+        [
+          "GPIO11（MOSI）",
+          "GPIO13（MISO）"
+        ]
+      ],
+      "steps": [
+        "断电接 MOSI→MISO；不连接其他设备。",
+        "SCK=12；无从机，CS 不接。",
+        "发送固定字节并比对收到的字节。"
+      ],
+      "expected": "连续打印 tx=0xA5 rx=0xA5 PASS。",
+      "debug": [
+        "错误：检查同一条 SPI 总线的引脚参数。",
+        "连接真实模块时还需要 CS、时序和数据手册。"
+      ],
+      "code": "#include <Arduino.h>\n#include <SPI.h>\nvoid setup(){Serial.begin(115200); SPI.begin(12,13,11,-1);}\nvoid loop(){\n SPI.beginTransaction(SPISettings(1000000,MSBFIRST,SPI_MODE0));\n uint8_t r=SPI.transfer(0xA5); SPI.endTransaction();\n Serial.printf(\"tx=0xA5 rx=0x%02X %s\\n\",r,r==0xA5?\"PASS\":\"FAIL\"); delay(1000);\n}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/spi_loopback/spi_loopback.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/spi_loopback"
+    },
+    {
+      "id": "wifi_scan",
+      "title": "Wi-Fi 扫描：不需要账号和密码",
+      "category": "联网",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 15,
+      "parts": [],
+      "wires": [],
+      "steps": [
+        "确保开发板天线无遮挡。",
+        "上传扫描程序，等待一次扫描完成。",
+        "观察附近 2.4GHz 网络信号强弱；不要公开他人 SSID。"
+      ],
+      "expected": "打印发现的网络和 RSSI；无需连接路由器。",
+      "debug": [
+        "无结果：检查附近是否有 2.4GHz 网络。",
+        "RSSI 不是吞吐量；天线、干扰和信道都会影响。"
+      ],
+      "code": "#include <Arduino.h>\n#include <WiFi.h>\nvoid setup(){Serial.begin(115200); WiFi.mode(WIFI_STA); WiFi.disconnect(); delay(100);}\nvoid loop(){\n int n=WiFi.scanNetworks(); Serial.printf(\"scan=%d\\n\",n);\n for(int i=0;i<n;i++) Serial.printf(\"%d %s RSSI=%d\\n\",i,WiFi.SSID(i).c_str(),WiFi.RSSI(i));\n WiFi.scanDelete(); delay(10000);\n}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/wifi_scan/wifi_scan.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/wifi_scan"
+    },
+    {
+      "id": "web_led",
+      "title": "手机控制 LED：离线局域网网页",
+      "category": "联网",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 25,
+      "parts": [
+        "外接 LED",
+        "330Ω 电阻",
+        "手机"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "330Ω → LED 阳极（长脚）"
+        ],
+        [
+          "GND",
+          "LED 阴极（短脚）"
+        ]
+      ],
+      "steps": [
+        "修改示例 AP 密码（至少 8 位）。",
+        "上传，手机连接 FreeESP32-Lab 热点；忽略无互联网提示。",
+        "打开串口打印的 IP；用网页按钮开关 LED。"
+      ],
+      "expected": "手机网页可控制 LED，整个演示无需云服务。",
+      "debug": [
+        "连上热点无法打开：关闭手机自动切换移动数据；使用串口 IP。",
+        "仅限隔离实验网，示例无身份认证，不用于门锁或其他重要设备。"
+      ],
+      "code": "#include <Arduino.h>\n#include <WiFi.h>\n#include <WebServer.h>\nconstexpr int LED=4;\nconst char* AP_PASSWORD=\"ChangeMe123!\"; // Change before uploading.\nWebServer server(80);\nvoid setup(){\n Serial.begin(115200); pinMode(LED,OUTPUT); digitalWrite(LED,LOW);\n WiFi.mode(WIFI_AP);\n if(!WiFi.softAP(\"FreeESP32-Lab\",AP_PASSWORD)){Serial.println(\"AP failed\");return;}\n Serial.println(WiFi.softAPIP());\n server.on(\"/\",HTTP_GET,[]{server.send(200,\"text/html; charset=utf-8\",\"<h1>FreeESP32 LED</h1><form action='/on' method='post'><button>ON</button></form><form action='/off' method='post'><button>OFF</button></form>\");});\n server.on(\"/on\",HTTP_POST,[]{digitalWrite(LED,HIGH);server.sendHeader(\"Location\",\"/\");server.send(303,\"text/plain\",\"\");});\n server.on(\"/off\",HTTP_POST,[]{digitalWrite(LED,LOW);server.sendHeader(\"Location\",\"/\");server.send(303,\"text/plain\",\"\");});\n server.begin();\n}\nvoid loop(){server.handleClient();delay(2);}\n",
+      "source": 4,
+      "notes": "只操作低压 LED；不能公网暴露，不处理个人数据。",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/web_led/web_led.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/web_led"
+    },
+    {
+      "id": "ble_read",
+      "title": "BLE GATT：手机读取设备状态",
+      "category": "联网",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 25,
+      "parts": [
+        "支持 BLE 的手机",
+        "BLE 调试客户端"
+      ],
+      "wires": [],
+      "steps": [
+        "上传后用 BLE 客户端扫描 FreeESP32。",
+        "连接并查找示例服务/特征 UUID。",
+        "读取特征值，确认应用层数据传输。"
+      ],
+      "expected": "客户端读到 ready。",
+      "debug": [
+        "系统蓝牙设置未显示设备不代表 BLE 无效，使用 GATT 客户端。",
+        "示例是公开的无敏感数据特征，不含配对和鉴权。"
+      ],
+      "code": "#include <Arduino.h>\n#include <BLEDevice.h>\n#include <BLEServer.h>\n#include <BLEUtils.h>\nconst char* SERVICE=\"44d10000-1234-4321-a111-123456789abc\";\nconst char* VALUE=\"44d10001-1234-4321-a111-123456789abc\";\nclass Callbacks: public BLEServerCallbacks {\n void onDisconnect(BLEServer*) override { BLEDevice::startAdvertising(); }\n};\nvoid setup(){\n Serial.begin(115200); BLEDevice::init(\"FreeESP32\");\n auto *server=BLEDevice::createServer(); server->setCallbacks(new Callbacks());\n auto *service=server->createService(SERVICE);\n auto *ch=service->createCharacteristic(VALUE,BLECharacteristic::PROPERTY_READ);\n ch->setValue(\"ready\");service->start();\n auto *adv=BLEDevice::getAdvertising();adv->addServiceUUID(SERVICE);adv->start();\n Serial.println(\"BLE ready\");\n}\nvoid loop(){delay(1000);}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/ble_read/ble_read.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/ble_read"
+    },
+    {
+      "id": "nvs_counter",
+      "title": "NVS 持久化：断电保存配置",
+      "category": "工程",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 15,
+      "parts": [],
+      "wires": [],
+      "steps": [
+        "上传后观察启动计数。",
+        "重启开发板两次；确认数值递增。",
+        "理解 Flash 写入寿命，生产环境避免高频写。"
+      ],
+      "expected": "boot_count 跨复位保存。",
+      "debug": [
+        "重新分区或擦除 Flash 会清空数据。",
+        "Preferences 失败应检查分区、命名空间和返回值。"
+      ],
+      "code": "#include <Arduino.h>\n#include <Preferences.h>\nvoid setup(){\n Serial.begin(115200); Preferences p;\n if(!p.begin(\"freeesp32\",false)){Serial.println(\"NVS open failed\");return;}\n uint32_t count=p.getUInt(\"boots\",0)+1;\n size_t written=p.putUInt(\"boots\",count);p.end();\n Serial.printf(\"boot_count=%lu bytes=%u\\n\",(unsigned long)count,(unsigned)written);\n}\nvoid loop(){delay(1000);}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/nvs_counter/nvs_counter.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/nvs_counter"
+    },
+    {
+      "id": "deep_sleep",
+      "title": "Deep Sleep：定时唤醒与功耗",
+      "category": "工程",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 25,
+      "parts": [],
+      "wires": [],
+      "steps": [
+        "上传后打开串口监视器。",
+        "程序运行约 2 秒，再睡眠 10 秒；观察重启日志。",
+        "如需测电流，用安全的低压电流测量方法；USB 转串口和板载 LED 会抬高板级功耗。"
+      ],
+      "expected": "约每 12 秒出现一次启动记录，计数通过 RTC 内存保留（非断电）。",
+      "debug": [
+        "唤醒后是重新启动，不是继续 loop。",
+        "不同板卡/供电下不能照搬芯片数据手册的睡眠电流。"
+      ],
+      "code": "#include <Arduino.h>\n#include \"esp_sleep.h\"\nRTC_DATA_ATTR uint32_t boots=0;\nvoid setup(){\n Serial.begin(115200); delay(2000); boots++;\n Serial.printf(\"wake=%lu cause=%d\\n\",(unsigned long)boots,(int)esp_sleep_get_wakeup_cause());\n Serial.flush();esp_sleep_enable_timer_wakeup(10ULL*1000000ULL);esp_deep_sleep_start();\n}\nvoid loop(){}\n",
+      "source": 4,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/deep_sleep/deep_sleep.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/deep_sleep"
+    },
+    {
+      "id": "idf_blink",
+      "title": "ESP-IDF 原生 GPIO：工程化起点",
+      "category": "工程",
+      "framework": "ESP-IDF v6.1.1",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 25,
+      "parts": [
+        "外接 LED",
+        "330Ω 电阻"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "330Ω → LED 阳极（长脚）"
+        ],
+        [
+          "GND",
+          "LED 阴极（短脚）"
+        ]
+      ],
+      "steps": [
+        "安装 ESP-IDF v6.1.1，进入 examples/esp-idf/idf_blink。",
+        "执行 idf.py set-target esp32s3 && idf.py build。",
+        "执行 idf.py -p <PORT> flash monitor；Ctrl+] 退出 monitor。"
+      ],
+      "expected": "LED 每 500ms 翻转；日志和任务调度正常。",
+      "debug": [
+        "找不到 idf.py：先使用 ESP-IDF 安装器或激活对应环境。",
+        "编译找不到驱动：检查 main/CMakeLists.txt 组件声明。"
+      ],
+      "code": "#include \"driver/gpio.h\"\n#include \"freertos/FreeRTOS.h\"\n#include \"freertos/task.h\"\n#include \"esp_err.h\"\nvoid app_main(void){\n ESP_ERROR_CHECK(gpio_reset_pin(GPIO_NUM_4));\n ESP_ERROR_CHECK(gpio_set_direction(GPIO_NUM_4,GPIO_MODE_OUTPUT));\n int level=0;\n while(1){ESP_ERROR_CHECK(gpio_set_level(GPIO_NUM_4,level));level=!level;vTaskDelay(pdMS_TO_TICKS(500));}\n}\n",
+      "source": 1,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/esp-idf/idf_blink/main/main.c",
+      "family": "esp-idf",
+      "source_url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/get-started/index.html",
+      "build_command": "cd examples/esp-idf/idf_blink && idf.py set-target esp32s3 && idf.py build"
+    },
+    {
+      "id": "idf_queue",
+      "title": "FreeRTOS 队列：采集与处理解耦",
+      "category": "工程",
+      "framework": "ESP-IDF v6.1.1",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 30,
+      "parts": [],
+      "wires": [],
+      "steps": [
+        "编译烧录本例。",
+        "生产者每秒产生序号；消费者阻塞等待队列。",
+        "查看序号日志，理解队列复制数据、队列满处理和任务生命周期。"
+      ],
+      "expected": "consumer seq=1,2,3... 递增。",
+      "debug": [
+        "不从中断调用普通队列 API；使用 FromISR 版本。",
+        "队列满时需要显式处理，生产者不可无边界等待。"
+      ],
+      "code": "#include <stdint.h>\n#include <inttypes.h>\n#include \"freertos/FreeRTOS.h\"\n#include \"freertos/task.h\"\n#include \"freertos/queue.h\"\n#include \"esp_log.h\"\nstatic QueueHandle_t q;\nstatic void producer(void *arg){uint32_t seq=0;for(;;){seq++;if(xQueueSend(q,&seq,pdMS_TO_TICKS(100))!=pdPASS) ESP_LOGW(\"freeesp32\",\"queue full\");vTaskDelay(pdMS_TO_TICKS(1000));}}\nstatic void consumer(void *arg){uint32_t seq;for(;;){if(xQueueReceive(q,&seq,portMAX_DELAY)==pdPASS)ESP_LOGI(\"freeesp32\",\"consumer seq=%\" PRIu32,seq);}}\nvoid app_main(void){q=xQueueCreate(8,sizeof(uint32_t));if(!q){ESP_LOGE(\"freeesp32\",\"queue failed\");return;}if(xTaskCreate(consumer,\"consumer\",4096,NULL,5,NULL)!=pdPASS){ESP_LOGE(\"freeesp32\",\"consumer failed\");return;}if(xTaskCreate(producer,\"producer\",4096,NULL,5,NULL)!=pdPASS)ESP_LOGE(\"freeesp32\",\"producer failed\");}\n",
+      "source": 8,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/esp-idf/idf_queue/main/main.c",
+      "family": "esp-idf",
+      "source_url": "https://github.com/espressif/esp-idf",
+      "build_command": "cd examples/esp-idf/idf_queue && idf.py set-target esp32s3 && idf.py build"
+    },
+    {
+      "id": "idf_mic_rms",
+      "title": "AI 音频入口：I²S 麦克风音量检测",
+      "category": "AI 硬件",
+      "framework": "ESP-IDF v6.1.1",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 35,
+      "parts": [
+        "INMP441 或兼容 3.3V I²S 麦克风（核对模块）",
+        "短杜邦线"
+      ],
+      "wires": [
+        [
+          "3V3",
+          "VDD"
+        ],
+        [
+          "GND",
+          "GND"
+        ],
+        [
+          "GPIO10",
+          "SCK / BCLK"
+        ],
+        [
+          "GPIO11",
+          "WS / LRCLK"
+        ],
+        [
+          "GPIO12",
+          "SD / DOUT"
+        ],
+        [
+          "GND",
+          "L/R（选左声道，按模块手册）"
+        ]
+      ],
+      "steps": [
+        "断电接线并核对模块丝印；不要接模拟麦克风。",
+        "用 ESP-IDF 编译烧录；本例按 16kHz、32 位 slot、左声道采样。",
+        "对着麦克风说话、安静、轻拍桌面，比较 RMS；不要上传音频。"
+      ],
+      "expected": "串口 RMS 随环境声音变化；仅相对幅度，不是 dB SPL，也不是语音识别。",
+      "debug": [
+        "全零：核对 L/R、WS、SD；其他模块的 slot、时钟、对齐方式可能不同。",
+        "削顶/噪声：短线、稳定电源、检查模块手册与采样对齐；本例不做 AGC。"
+      ],
+      "code": "#include <stdint.h>\n#include <math.h>\n#include \"driver/i2s_std.h\"\n#include \"esp_err.h\"\n#include \"esp_log.h\"\nvoid app_main(void){\n i2s_chan_handle_t rx=NULL;\n i2s_chan_config_t ch=I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_AUTO,I2S_ROLE_MASTER);\n ESP_ERROR_CHECK(i2s_new_channel(&ch,NULL,&rx));\n i2s_std_config_t cfg={\n  .clk_cfg=I2S_STD_CLK_DEFAULT_CONFIG(16000),\n  .slot_cfg=I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT,I2S_SLOT_MODE_MONO),\n  .gpio_cfg={.mclk=I2S_GPIO_UNUSED,.bclk=GPIO_NUM_10,.ws=GPIO_NUM_11,.dout=I2S_GPIO_UNUSED,.din=GPIO_NUM_12,.invert_flags={0}}\n };\n cfg.slot_cfg.slot_mask=I2S_STD_SLOT_LEFT;\n ESP_ERROR_CHECK(i2s_channel_init_std_mode(rx,&cfg));\n ESP_ERROR_CHECK(i2s_channel_enable(rx));\n int32_t samples[512];\n while(1){size_t got=0;esp_err_t e=i2s_channel_read(rx,samples,sizeof(samples),&got,1000);\n  if(e!=ESP_OK||got<sizeof(int32_t)){ESP_LOGW(\"mic\",\"read error: %s\",esp_err_to_name(e));continue;}\n  size_t n=got/sizeof(int32_t);double energy=0,mean=0;\n  for(size_t i=0;i<n;i++)mean+=(double)samples[i]/2147483648.0;\n  mean/=n;\n  for(size_t i=0;i<n;i++){double x=(double)samples[i]/2147483648.0-mean;energy+=x*x;}\n  ESP_LOGI(\"mic\",\"rms=%.6f samples=%u\",sqrt(energy/n),(unsigned)n);\n }\n}\n",
+      "source": 7,
+      "notes": "没有物理麦克风验收。仅提供采样入口；ESP-SR/云端 ASR 要单独集成并验证。",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/esp-idf/idf_mic_rms/main/main.c",
+      "family": "esp-idf",
+      "source_url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html",
+      "build_command": "cd examples/esp-idf/idf_mic_rms && idf.py set-target esp32s3 && idf.py build"
+    },
+    {
+      "id": "mp_blink",
+      "title": "MicroPython：用 Python 点亮 LED",
+      "category": "Python",
+      "framework": "MicroPython ESP32_GENERIC_S3（选择与 Flash/PSRAM 对应的稳定固件）",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 20,
+      "parts": [
+        "外接 LED",
+        "330Ω 电阻"
+      ],
+      "wires": [
+        [
+          "GPIO4",
+          "330Ω → LED 阳极（长脚）"
+        ],
+        [
+          "GND",
+          "LED 阴极（短脚）"
+        ]
+      ],
+      "steps": [
+        "从官方站下载匹配 ESP32_GENERIC_S3 的稳定固件；备份已有固件和数据。",
+        "用官方页面对应的烧录地址、参数与 esptool 命令烧录。",
+        "用 mpremote connect <PORT> run main.py 或通过 REPL 执行。"
+      ],
+      "expected": "外接 LED 每 0.5 秒翻转；Ctrl+C 停止。",
+      "debug": [
+        "没有 machine 模块：这是 MicroPython，不是电脑的 CPython。",
+        "REPL 不通：核对固件类型、串口和 USB 连接。"
+      ],
+      "code": "from machine import Pin\nfrom time import sleep_ms\nled = Pin(4, Pin.OUT)\nwhile True:\n    led.value(1 - led.value())\n    sleep_ms(500)\n",
+      "source": 16,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/micropython/mp_blink/main.py",
+      "family": "micropython",
+      "source_url": "https://docs.micropython.org/en/latest/esp32/quickref.html",
+      "build_command": "python3 -c \"import ast; ast.parse(open('examples/micropython/mp_blink/main.py').read())\""
+    },
+    {
+      "id": "mp_i2c",
+      "title": "MicroPython：I²C 扫描",
+      "category": "Python",
+      "framework": "MicroPython ESP32_GENERIC_S3（选择与 Flash/PSRAM 对应的稳定固件）",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "入门",
+      "minutes": 15,
+      "parts": [
+        "3.3V I²C 模块"
+      ],
+      "wires": [
+        [
+          "3V3",
+          "I²C 模块 VCC（确认支持 3.3V）"
+        ],
+        [
+          "GND",
+          "模块 GND"
+        ],
+        [
+          "GPIO8",
+          "模块 SDA"
+        ],
+        [
+          "GPIO9",
+          "模块 SCL"
+        ]
+      ],
+      "steps": [
+        "确认固件可进入 REPL。",
+        "使用 mpremote connect <PORT> run main.py。",
+        "记录扫描结果；根据地址和模块型号选择驱动。"
+      ],
+      "expected": "打印十六进制地址列表。",
+      "debug": [
+        "OSError：检查 SDA/SCL 连接、上拉、电压。",
+        "空列表：确认模块供电和地址。"
+      ],
+      "code": "from machine import Pin, I2C\nfrom time import sleep_ms\nbus = I2C(0, scl=Pin(9), sda=Pin(8), freq=100000)\nwhile True:\n    print([hex(a) for a in bus.scan()])\n    sleep_ms(2000)\n",
+      "source": 16,
+      "notes": "",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/micropython/mp_i2c/main.py",
+      "family": "micropython",
+      "source_url": "https://docs.micropython.org/en/latest/esp32/quickref.html",
+      "build_command": "python3 -c \"import ast; ast.parse(open('examples/micropython/mp_i2c/main.py').read())\""
+    },
+    {
+      "id": "phone_dashboard",
+      "title": "综合项目：手机实时看传感器数据",
+      "category": "联网",
+      "framework": "Arduino-ESP32 3.3.12",
+      "board": "ESP32-S3-DevKitC-1",
+      "level": "进阶",
+      "minutes": 30,
+      "parts": [
+        "10kΩ 电位器",
+        "手机",
+        "杜邦线"
+      ],
+      "wires": [
+        [
+          "3V3",
+          "电位器一端"
+        ],
+        [
+          "GND",
+          "电位器另一端"
+        ],
+        [
+          "GPIO6",
+          "电位器中间端"
+        ]
+      ],
+      "steps": [
+        "断电接线；先独立完成 ADC 实验。",
+        "将 AP 密码改为自己的临时密码，上传后用手机连接 FreeESP32-Sensor。",
+        "打开串口显示的 IP，在手机浏览器旋转电位器，观察实时数值。",
+        "本例完全在隔离局域网工作，不需要付费 API。"
+      ],
+      "expected": "网页每秒刷新原始 ADC 读数；旋钮转动时数字发生变化。",
+      "debug": [
+        "手机打不开：确认仍连接实验热点，IP 以串口为准。",
+        "读数异常：先运行 ADC 案例排除电气问题。",
+        "页面无更新：查看串口输出，确认手机浏览器未阻止脚本。"
+      ],
+      "code": "#include <Arduino.h>\n#include <WiFi.h>\n#include <WebServer.h>\nWebServer server(80);\nconstexpr int ADC_PIN=6;\nconst char* PASSWORD=\"ChangeMe123!\";\nconst char PAGE[] = R\"HTML(<!doctype html><html lang=\"zh-CN\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>FreeESP32 Sensor</title><style>body{font:18px system-ui;background:#eef5f3;color:#194641;padding:30px}main{background:white;border-radius:14px;padding:24px;max-width:400px}strong{font-size:48px;display:block}small{color:#53736d}</style><main><h1>传感器工作台</h1><small>ADC 原始值（0–4095，非校准仪表）</small><strong id=\"raw\">--</strong><p id=\"status\">连接中</p></main><script>async function refresh(){try{let r=await fetch('/data',{cache:'no-store'});if(!r.ok)throw Error();let d=await r.json();document.querySelector('#raw').textContent=d.raw;document.querySelector('#status').textContent='数据更新正常';}catch(e){document.querySelector('#status').textContent='连接中断';}setTimeout(refresh,1000);}refresh();</script></html>)HTML\";\nvoid setup(){\n Serial.begin(115200);analogReadResolution(12);WiFi.mode(WIFI_AP);\n if(!WiFi.softAP(\"FreeESP32-Sensor\",PASSWORD)){Serial.println(\"AP failed\");return;}\n Serial.println(WiFi.softAPIP());\n server.on(\"/\",HTTP_GET,[]{server.send(200,\"text/html; charset=utf-8\",PAGE);});\n server.on(\"/data\",HTTP_GET,[]{unsigned long raw=0;for(int i=0;i<8;i++)raw+=analogRead(ADC_PIN);String json=\"{\\\"raw\\\":\"+String(raw/8)+\"}\";server.sendHeader(\"Cache-Control\",\"no-store\");server.send(200,\"application/json\",json);});\n server.begin();\n}\nvoid loop(){server.handleClient();delay(2);}\n",
+      "source": 4,
+      "notes": "原型用电位器模拟传感器；替换成实际传感器需要对应驱动与单位校准。仅限隔离实验网络，不含生产级认证。",
+      "validation": "未编译／未烧录；静态审查待 CI 与实机验收",
+      "path": "examples/arduino/phone_dashboard/phone_dashboard.ino",
+      "family": "arduino",
+      "source_url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "build_command": "arduino-cli compile --fqbn esp32:esp32:esp32s3 examples/arduino/phone_dashboard"
+    }
+  ],
+  "boards": [
+    {
+      "name": "ESP32-S3",
+      "position": "推荐默认",
+      "capabilities": "2.4GHz Wi-Fi + BLE；Xtensa 双核，向量指令",
+      "uses": "AI 语音、视觉入口、屏幕、通用开发",
+      "notes": "选有 PSRAM 的 DevKitC-1；核对模块后缀、USB 与板卡版本"
+    },
+    {
+      "name": "ESP32（经典）",
+      "position": "兼容旧项目",
+      "capabilities": "2.4GHz Wi-Fi + Bluetooth Classic/BLE",
+      "uses": "经典教程、串口、传统物联网",
+      "notes": "不套用 S3 引脚；ADC2 与 Wi-Fi 等限制按手册检查"
+    },
+    {
+      "name": "ESP32-S2",
+      "position": "USB 设备",
+      "capabilities": "2.4GHz Wi-Fi；无 Bluetooth",
+      "uses": "USB 外设、Wi-Fi 设备",
+      "notes": "无 BLE；核对 USB 管脚"
+    },
+    {
+      "name": "ESP32-C2 / C3 / C61",
+      "position": "低成本",
+      "capabilities": "RISC-V；具体 Wi-Fi/BLE 规格以型号为准",
+      "uses": "传感器、控制器、低成本节点",
+      "notes": "按确切型号选择 SDK 与无线协议；不假设引脚兼容"
+    },
+    {
+      "name": "ESP32-C5 / C6",
+      "position": "现代无线",
+      "capabilities": "C5 双频 Wi-Fi 6；C6 2.4GHz Wi-Fi 6；具体 802.15.4 支持看型号",
+      "uses": "智能家居、联网节点",
+      "notes": "Thread/Matter 需核对芯片、栈和开发板"
+    },
+    {
+      "name": "ESP32-H2 / H4",
+      "position": "低功耗无线",
+      "capabilities": "以 BLE / 802.15.4 等无线能力为主；H4 以官方规格为准",
+      "uses": "Thread、Zigbee、低功耗节点",
+      "notes": "不可假设直接支持 Wi-Fi；新型号先核对 SDK"
+    },
+    {
+      "name": "ESP32-P4 / P4X",
+      "position": "高性能应用",
+      "capabilities": "高性能 RISC-V、显示/摄像头等能力；无线方案需核对具体板卡",
+      "uses": "HMI、摄像头、复杂交互",
+      "notes": "核对搭配的无线芯片、屏幕、PSRAM、BSP"
+    },
+    {
+      "name": "ESP32-S31 / 新型号",
+      "position": "前沿观察",
+      "capabilities": "以最新产品页、数据手册、SDK 支持为准",
+      "uses": "新硬件研究",
+      "notes": "本项目没有对应实机例程；不要从名称推断能力"
+    }
+  ],
+  "guides": [
+    {
+      "id": "start",
+      "label": "00 / 路线图",
+      "title": "先做可观测的最小系统",
+      "body": "准备 S3-DevKitC-1、USB 数据线、面包板、LED、330Ω、电位器、按钮、短杜邦线。先串口→LED→按钮→I²C→网络→AI 音频。每一步保留日志与接线照片；不一次接所有模块。",
+      "acceptance": "串口心跳与外接 LED 是两条独立验收链。",
+      "example_id": "serial_hello",
+      "source_index": 2
+    },
+    {
+      "id": "environment",
+      "label": "01 / 开发环境",
+      "title": "Arduino、ESP-IDF、MicroPython 怎么选",
+      "body": "Arduino IDE 2.x：安装 Espressif ESP32 Boards，选 3.3.12 与 ESP32S3 Dev Module；先用 USB-UART。ESP-IDF：通过官方安装流程选择 v6.1.1，检查 idf.py --version，构建时指定 esp32s3。MicroPython：选择匹配 Flash/PSRAM 的官方固件，按该固件页面指令烧录。PlatformIO 另行核对其框架版本，别把不同 SDK 混编。",
+      "acceptance": "记录电脑 OS、核心版本、板型、Flash/PSRAM、串口与完整构建命令。",
+      "example_id": "serial_hello",
+      "source_index": 1
+    },
+    {
+      "id": "electric",
+      "label": "02 / 电气安全",
+      "title": "GPIO 是逻辑信号，不是电源",
+      "body": "ESP32 S3 按 3.3V 逻辑处理；不要让 5V 信号进入 GPIO；外接 LED 必须限流；断电改线、共地。电机、泵、继电器线圈需独立电源与驱动/续流保护；本项目仅低压直流实验，不提供市电接线。",
+      "acceptance": "先看电气额定值，再接线。",
+      "example_id": "blink",
+      "source_index": 3
+    },
+    {
+      "id": "pins",
+      "label": "03 / 引脚与板型",
+      "title": "GPIO 编号不等于排针位置",
+      "body": "本项目 S3 参考映射：LED=4，按钮=5，ADC=6，I²C SDA=8/SCL=9，I²S BCLK=10/WS=11/DIN=12，UART TX=17/RX=18。GPIO0/3/45/46 属启动配置相关脚；原生 USB 使用 19/20；部分 GPIO 被 Flash/PSRAM 占用，视模块而定。查实际板卡原理图，不依赖网络通用针脚图。",
+      "acceptance": "同一实验中的引脚不要复用冲突；此处不是完整 pinout。",
+      "example_id": "blink",
+      "source_index": 2
+    },
+    {
+      "id": "gpio",
+      "label": "04 / 数字 IO",
+      "title": "输入、上拉、下拉与去抖",
+      "body": "输入不能悬空。按钮以内部上拉接地；用稳定窗口区分真实事件与抖动。输出默认安全状态，再初始化通信。异步状态机比长 delay 更适合产品。",
+      "acceptance": "连续十次按键只出现十次事件。",
+      "example_id": "button",
+      "source_index": 4
+    },
+    {
+      "id": "pwm",
+      "label": "05 / PWM",
+      "title": "用占空比控制平均能量",
+      "body": "Arduino 3.x 使用 ledcAttach/ledcWrite；频率和分辨率互相制约。LED、舵机、电机的频率和电气驱动不同，不可把 GPIO 直接连负载。",
+      "acceptance": "测量占空比变化，核对外接负载电气需求。",
+      "example_id": "pwm",
+      "source_index": 6
+    },
+    {
+      "id": "analog",
+      "label": "06 / ADC",
+      "title": "从电压到可信数据",
+      "body": "区分原始 ADC 码、校准毫伏值、真实物理量。采样→滤波→校准→单位换算→异常值处理；ADC 不是高精度仪表。电压超量程会损坏。",
+      "acceptance": "三点校准与重复测量，报告误差。",
+      "example_id": "adc",
+      "source_index": 0
+    },
+    {
+      "id": "buses",
+      "label": "07 / 总线",
+      "title": "I²C、SPI、UART 三种基础协议",
+      "body": "I²C 需要上拉、地址；SPI 需要 SCK/MOSI/MISO/CS 和模式；UART 需要速率、帧格式、共地。先扫描或回环，再加具体设备驱动。",
+      "acceptance": "总线基础验证通过后再接真实模块。",
+      "example_id": "i2c_scan",
+      "source_index": 4
+    },
+    {
+      "id": "sensors",
+      "label": "08 / 传感器",
+      "title": "从模块地址到业务指标",
+      "body": "BME280、SHT 系列等：先核对模块电压和 I²C 地址，再读厂商驱动和单位。不要把 DHT、BME、DS18B20 等视为同一协议。采集时间戳、有效性与失效状态，不能用 0 替代失败。",
+      "acceptance": "用已知参考环境或设备做对照。",
+      "example_id": "i2c_scan",
+      "source_index": 8
+    },
+    {
+      "id": "screen",
+      "label": "09 / 屏幕与 HMI",
+      "title": "从 OLED 到 LVGL",
+      "body": "先确认 SSD1306/SH1106 驱动芯片、分辨率、I²C/SPI 接口；彩屏再考虑帧缓冲、DMA、触摸驱动、PSRAM、LVGL 与官方 BSP。不同面板不能套用同一初始化。",
+      "acceptance": "显示固定测试图，再测刷新与内存。",
+      "example_id": "i2c_scan",
+      "source_index": 14
+    },
+    {
+      "id": "wifi",
+      "label": "10 / Wi-Fi",
+      "title": "连接、重连、局域网",
+      "body": "区分 STA、AP、AP+STA。连接需超时、重试退避和状态日志。S3 主要使用 2.4GHz Wi-Fi。先扫描、再连接、再 DNS/TLS/业务请求。禁止把真实 SSID 密码写进 Git。",
+      "acceptance": "验证掉线后恢复，断网时功能安全降级。",
+      "example_id": "web_led",
+      "source_index": 4
+    },
+    {
+      "id": "ble",
+      "label": "11 / BLE",
+      "title": "GATT 服务与特征",
+      "body": "广播只是发现设备；连接后才能进行 GATT 读写与通知。先实现无敏感数据的只读特征，再设计配对、访问权限、连接重建。BLE 不等于经典蓝牙。",
+      "acceptance": "连接、读取、断开后重新广播。",
+      "example_id": "ble_read",
+      "source_index": 4
+    },
+    {
+      "id": "mqtt",
+      "label": "12 / MQTT / HTTP",
+      "title": "让设备可靠上传事件",
+      "body": "设计 topic：devices/{id}/telemetry、state、command；每条消息含 schema_version、device_id、timestamp、seq。MQTT QoS 1 可能重复，服务器需幂等；认证、TLS、CA 校验、指数退避。HTTP API 同样需超时、鉴权、重试与限速。使用 ESP-IDF 官方 MQTT 示例，核对当前组件版本。",
+      "acceptance": "断网重连、重复消息、凭证撤销测试。",
+      "example_id": "wifi_scan",
+      "source_index": 8
+    },
+    {
+      "id": "home",
+      "label": "13 / 智能家居",
+      "title": "ESPHome / Home Assistant / Matter",
+      "body": "原型：ESPHome + Home Assistant，先低压传感器。Matter 是应用层互操作标准，Thread 需要边界路由器；Wi-Fi Matter 与 Thread Matter 依赖不同芯片/板卡。以官方 ESP-Matter 支持表为准。",
+      "acceptance": "设备可发现、状态同步、恢复出厂设置。",
+      "example_id": "i2c_scan",
+      "source_index": 13
+    },
+    {
+      "id": "rtos",
+      "label": "14 / FreeRTOS",
+      "title": "用队列拆分采集、推理、通信",
+      "body": "采集任务不要等待网络；队列有界且处理溢出，超时、任务优先级与看门狗可观测。用 tick 与 pdMS_TO_TICKS 区分时间单位。避免共享缓冲区竞争。",
+      "acceptance": "让消费者故意变慢，检查队列满后的行为。",
+      "example_id": "idf_queue",
+      "source_index": 8
+    },
+    {
+      "id": "memory",
+      "label": "15 / 内存与存储",
+      "title": "Flash、SRAM、PSRAM、NVS 分工",
+      "body": "Flash 保存固件与配置，SRAM 存运行时数据，PSRAM 适合较大缓冲但有访问约束。NVS 不是高频时序数据库；保存必要配置、做磨损控制。监测最小空闲堆、栈高水位、分区大小。",
+      "acceptance": "压测时记录峰值内存与复位原因。",
+      "example_id": "nvs_counter",
+      "source_index": 8
+    },
+    {
+      "id": "power",
+      "label": "16 / 低功耗",
+      "title": "不要只看数据手册的芯片电流",
+      "body": "估算平均电流需把活跃时长、无线连接、睡眠、稳压器、传感器、LED 都纳入。Deep sleep 唤醒常重新启动；RTC 内存不是断电持久化。以实际测量周期为准。",
+      "acceptance": "测多个完整工作/睡眠周期，记录电压、温度和板卡配置。",
+      "example_id": "deep_sleep",
+      "source_index": 8
+    },
+    {
+      "id": "audio",
+      "label": "17 / AI 音频",
+      "title": "先采集，再做识别",
+      "body": "麦克风→I²S→PCM→音频前端 AFE→VAD/唤醒→命令识别。先用 RMS 验证物理采集，再引入 ESP-SR 的官方组件和支持的模型。保持采样率、声道、位宽、slot 对齐一致。",
+      "acceptance": "安静、语音、噪声三种输入的 RMS 可区分；识别准确率另测。",
+      "example_id": "idf_mic_rms",
+      "source_index": 9
+    },
+    {
+      "id": "vision",
+      "label": "18 / AI 视觉",
+      "title": "摄像头不是插上就能跑",
+      "body": "先选官方支持的摄像头板和 BSP；核对传感器型号、DVP/MIPI、PSRAM、供电、帧尺寸和帧缓冲。先跑官方 camera demo→单帧采集→缩放→ESP-DL/ESP-WHO 对应模型。注意人脸和图像隐私。",
+      "acceptance": "验证帧率、空闲堆、推理延迟与误识别。",
+      "example_id": "idf_queue",
+      "source_index": 11
+    },
+    {
+      "id": "tinyml",
+      "label": "19 / TinyML",
+      "title": "端侧跑小模型，复杂任务交给网关",
+      "body": "用传感器时序或图像样本构建真实数据集，拆分训练/验证/测试，按硬件与 SDK 量化部署。报告 RAM、Flash、延迟、精度、误报和功耗。不要宣传普通 ESP32 能本地运行大型语言模型。",
+      "acceptance": "同一测试集对比无模型规则基线。",
+      "example_id": "idf_mic_rms",
+      "source_index": 10
+    },
+    {
+      "id": "agent",
+      "label": "20 / AI Agent 硬件",
+      "title": "ESP32 是感知和执行端",
+      "body": "推荐端侧负责采集、唤醒、低延迟控制和安全兜底；网关/云负责 ASR、LLM、工具调度和 TTS。动作请求要经过确定性规则：设备白名单、权限、参数范围、超时、确认。离线状态也要安全。",
+      "acceptance": "用模拟命令、非法参数、断网和重复指令测试。",
+      "example_id": "web_led",
+      "source_index": 9
+    },
+    {
+      "id": "product",
+      "label": "21 / 产品工程",
+      "title": "从 Demo 到可交付设备",
+      "body": "生产化需要掉线重连、OTA 签名/回滚、设备身份、证书轮换、日志、低功耗与耐久测试。安全启动和 Flash 加密配置可能不可逆，先用测试设备、读对应官方文档。",
+      "acceptance": "故障注入、OTA 回滚、断电恢复、测试记录。",
+      "example_id": "nvs_counter",
+      "source_index": 8
+    },
+    {
+      "id": "debug",
+      "label": "22 / 调试与排障",
+      "title": "从供电到软件逐层定位",
+      "body": "依次检查 USB 数据线/端口、电源和共地、板型/核心版本、编译日志第一条根因、烧录模式、115200 日志、GPIO/外设波形、网络层。烧录失败可按实际板卡手册手动 BOOT/RESET；禁止随机短接。",
+      "acceptance": "每次只改变一个变量并记录结果。",
+      "example_id": "serial_hello",
+      "source_index": 2
+    },
+    {
+      "id": "opensource",
+      "label": "23 / 开源与 AI 协作",
+      "title": "让案例可检索、可编译、可验收",
+      "body": "每例固定 id、framework、board、BOM、wires、code、expected、debug、source、validation。AI 先读 AGENTS.md 与 data/catalog.json；CI 编译与实机验收分别记录，不得伪造通过。",
+      "acceptance": "所有案例可追溯到代码路径和来源。",
+      "example_id": "idf_blink",
+      "source_index": 0
+    }
+  ],
+  "sources": [
+    {
+      "name": "Espressif 技术文档总入口",
+      "url": "https://www.espressif.com/en/support/documents/technical-documents/esp32-",
+      "status": "official",
+      "note": "芯片、SDK、数据手册；2026-11-18 列出稳定 ESP-IDF v6.1.1"
+    },
+    {
+      "name": "ESP-IDF S3 入门",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/get-started/index.html",
+      "status": "official",
+      "note": "安装、配置、构建、烧录"
+    },
+    {
+      "name": "S3 DevKitC-1 板卡手册 v1.0",
+      "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.0.html",
+      "status": "official",
+      "note": "板卡引脚、供电；需核对实际板卡版本"
+    },
+    {
+      "name": "S3 硬件设计规范",
+      "url": "https://documentation.espressif.com/esp-hardware-design-guidelines/en/latest/esp32s3/index.html",
+      "status": "official",
+      "note": "电源、启动脚、Flash/PSRAM、布局"
+    },
+    {
+      "name": "Arduino-ESP32 文档",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/",
+      "status": "official",
+      "note": "安装和 API"
+    },
+    {
+      "name": "Arduino-ESP32 Releases",
+      "url": "https://github.com/espressif/arduino-esp32/releases",
+      "status": "official",
+      "note": "版本与兼容性；本项目固定 3.3.12"
+    },
+    {
+      "name": "Arduino LEDC API",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html",
+      "status": "official",
+      "note": "3.x pin-based PWM API"
+    },
+    {
+      "name": "ESP-IDF I2S 标准模式",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html",
+      "status": "official",
+      "note": "音频采集、DMA、时钟和 slot"
+    },
+    {
+      "name": "ESP-IDF 源码与示例",
+      "url": "https://github.com/espressif/esp-idf",
+      "status": "official",
+      "note": "Wi-Fi、MQTT、安全、睡眠、OTA"
+    },
+    {
+      "name": "ESP-SR",
+      "url": "https://github.com/espressif/esp-sr",
+      "status": "official",
+      "note": "AFE、WakeNet、MultiNet、VAD"
+    },
+    {
+      "name": "ESP-DL",
+      "url": "https://github.com/espressif/esp-dl",
+      "status": "official",
+      "note": "量化模型与端侧推理"
+    },
+    {
+      "name": "ESP-WHO",
+      "url": "https://github.com/espressif/esp-who",
+      "status": "official",
+      "note": "视觉与摄像头相关示例；核对支持板卡"
+    },
+    {
+      "name": "ESP32 Camera",
+      "url": "https://github.com/espressif/esp32-camera",
+      "status": "official",
+      "note": "摄像头驱动及板型配置"
+    },
+    {
+      "name": "ESP-Matter",
+      "url": "https://github.com/espressif/esp-matter",
+      "status": "official",
+      "note": "Matter SDK 与设备类型"
+    },
+    {
+      "name": "ESP-BSP",
+      "url": "https://github.com/espressif/esp-bsp",
+      "status": "official",
+      "note": "板级支持、显示、音频"
+    },
+    {
+      "name": "ESP-Brookesia",
+      "url": "https://github.com/espressif/esp-brookesia",
+      "status": "official",
+      "note": "人机交互框架"
+    },
+    {
+      "name": "MicroPython ESP32 文档",
+      "url": "https://docs.micropython.org/en/latest/esp32/quickref.html",
+      "status": "upstream",
+      "note": "Python GPIO、I2C、PWM 等"
+    },
+    {
+      "name": "MicroPython 固件下载",
+      "url": "https://micropython.org/download/ESP32_GENERIC_S3/",
+      "status": "upstream",
+      "note": "按板卡选择稳定固件"
+    },
+    {
+      "name": "ESPHome",
+      "url": "https://esphome.io/",
+      "status": "upstream",
+      "note": "智能家居、Home Assistant"
+    },
+    {
+      "name": "PlatformIO ESP32",
+      "url": "https://docs.platformio.org/en/latest/platforms/espressif32.html",
+      "status": "upstream",
+      "note": "多环境构建；核对框架版本"
+    },
+    {
+      "name": "Wokwi ESP32",
+      "url": "https://docs.wokwi.com/guides/esp32",
+      "status": "upstream",
+      "note": "模拟逻辑，不替代电气实测"
+    },
+    {
+      "name": "Home Assistant MQTT",
+      "url": "https://www.home-assistant.io/integrations/mqtt/",
+      "status": "upstream",
+      "note": "消息主题与家居集成"
+    },
+    {
+      "name": "心路城市资源 61",
+      "url": "https://www.xinlucity.com/?s=resourcedetail/index/id/61.html",
+      "status": "pending",
+      "note": "用户指定；2026-11-30 抓取返回 403，未提取内容"
+    },
+    {
+      "name": "心路城市资源 469",
+      "url": "https://www.xinlucity.com/?s=resourcedetail/index/id/469.html",
+      "status": "pending",
+      "note": "用户指定；2026-11-30 无法抓取，未提取内容"
+    },
+    {
+      "name": "Arduino IDE 安装 ESP32",
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html",
+      "status": "official",
+      "note": "稳定 Boards Manager 地址与安装步骤"
+    },
+    {
+      "name": "S3 DevKitC-1 v1.1 板卡手册",
+      "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html",
+      "status": "official",
+      "note": "核对板卡版本；v1.1 RGB GPIO38，v1.0 GPIO48"
+    }
+  ]
+}
