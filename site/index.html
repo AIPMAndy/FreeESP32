@@ -310,15 +310,15 @@ void loop() {
 #include &lt;WebServer.h&gt;
 #include &lt;esp_system.h&gt;
 WebServer server(80);
-constexpr int A1=4,A2=5,B1=6,B2=7,PA=8,PB=9,ST=10;
+constexpr int PIN_AIN1=4,PIN_AIN2=5,PIN_BIN1=6,PIN_BIN2=7,PIN_PWMA=8,PIN_PWMB=9,PIN_STBY=10;
 char pass[17], token[17];
 bool ready=false;
 void randomHex(char *p) {
   snprintf(p,17,&quot;%08lx%08lx&quot;,(unsigned long)esp_random(),(unsigned long)esp_random());
 }
 void stopMotors() {
-  digitalWrite(ST, LOW);
-  if (ready) { ledcWrite(PA,0); ledcWrite(PB,0); }
+  digitalWrite(PIN_STBY, LOW);
+  if (ready) { ledcWrite(PIN_PWMA,0); ledcWrite(PIN_PWMB,0); }
 }
 void dir(int p,int q,int d) {
   digitalWrite(p,d&gt;0); digitalWrite(q,d&lt;0);
@@ -326,16 +326,16 @@ void dir(int p,int q,int d) {
 void pulse(int a,int b) {
   stopMotors();
   if (!ready) return;
-  dir(A1,A2,a); dir(B1,B2,b);
-  ledcWrite(PA,85); ledcWrite(PB,85);
-  digitalWrite(ST,HIGH);
+  dir(PIN_AIN1,PIN_AIN2,a); dir(PIN_BIN1,PIN_BIN2,b);
+  ledcWrite(PIN_PWMA,85); ledcWrite(PIN_PWMB,85);
+  digitalWrite(PIN_STBY,HIGH);
   delay(250);  // bounded pulse; no indefinite motion
   stopMotors();
 }
 void setup() {
-  pinMode(ST,OUTPUT); digitalWrite(ST,LOW);
-  for (int p : {A1,A2,B1,B2}) { pinMode(p,OUTPUT); digitalWrite(p,LOW); }
-  bool pa=ledcAttach(PA,1000,8), pb=ledcAttach(PB,1000,8);
+  pinMode(PIN_STBY,OUTPUT); digitalWrite(PIN_STBY,LOW);
+  for (int p : {PIN_AIN1,PIN_AIN2,PIN_BIN1,PIN_BIN2}) { pinMode(p,OUTPUT); digitalWrite(p,LOW); }
+  bool pa=ledcAttach(PIN_PWMA,1000,8), pb=ledcAttach(PIN_PWMB,1000,8);
   ready=pa&amp;&amp;pb;
   stopMotors();
   Serial.begin(115200);
