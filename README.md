@@ -13,7 +13,7 @@ A practical ESP32-S3 learning project for beginners and AI agents, with independ
 
 ## 热门实战（网站优先）
 
-[直接进入 10 个热门项目](https://aipmandy.github.io/FreeESP32/#popular)：iPhone/iPad USB 外设、快捷指令、BLE HID、机器人小车、舵机关节、小智 AI、摄像头、Matter、iPad 仪表盘、循迹机器人。新增 4 个独立 Arduino 例程；5 条进阶路线以原始上游和实际板型为准。新增例程等待本次 CI 与实机验收。
+[直接进入 10 个热门项目](https://aipmandy.github.io/FreeESP32/#popular)：iPhone/iPad USB 外设、快捷指令、BLE HID、机器人小车、舵机关节、小智 AI、摄像头、Matter、iPad 仪表盘、循迹机器人。新增 4 个独立 Arduino 例程；5 条进阶路线以原始上游和实际板型为准。最新源码的 CI 已成功（见下方验证记录）；所有物理烧录及实机仍待验收。
 
 ## 精选成熟开源项目（GitHub）
 
@@ -60,7 +60,7 @@ python3 scripts/validate.py
 
 ## 验证与边界
 
-截至 2026-11-30，[指定源码版本的 CI](https://github.com/AIPMAndy/FreeESP32/actions/runs/46460037422) 已通过 19 个代码映射、24 篇指南、HTML 链接、MicroPython 语法检查、14 个 Arduino ESP32-S3 例程编译、3 个 ESP-IDF 项目编译。尚未进行物理烧录、传感器实机或真实设备验收；编译通过不代表接线及硬件功能通过。图为逻辑接线示意，不是物理排针图。用户指定的两条心路城市链接未能读取，不将其内容冒充已研究经验。官方版本参考见 [来源](docs/sources.md)。
+2026-12-01，[源码 ffaf26a 的 CI](https://github.com/AIPMAndy/FreeESP32/actions/runs/46469735926) 的静态验证、Arduino ESP32-S3 编译及 ESP-IDF 编译三项任务均成功；该源码目录含 23 个例程（18 Arduino、3 ESP-IDF、2 MicroPython）与 34 个学习主题。尚未进行物理烧录、传感器实机或真实设备验收；编译通过不代表接线及硬件功能通过。图为逻辑接线示意，不是物理排针图。用户指定的两条心路城市链接未能读取，不将其内容冒充已研究经验。官方版本参考见 [来源](docs/sources.md)。
 
 ## 发布
 

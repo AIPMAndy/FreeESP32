@@ -1,6 +1,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 import ast,json,subprocess,tempfile
+import xml.etree.ElementTree as ET
 R=Path(__file__).resolve().parent.parent
 c=json.loads((R/'data/catalog.json').read_text(encoding='utf-8'))
 cases=c['cases'];ids=[x['id'] for x in cases]
@@ -15,18 +16,28 @@ for p in c.get('popular_projects',[]):assert p['lab'] in ids and p['parts'] and 
 for g in c['guides']:assert g['example_id'] in ids and (R/'docs'/f"{g['id']}.md").is_file()
 assert (R/'data/catalog.json').read_bytes()==(R/'site/catalog.json').read_bytes()
 class Parser(HTMLParser):
-    def __init__(self):super().__init__();self.ids=[];self.hrefs=[];self.scripts=[];self.in_script=False
+    def __init__(self):super().__init__();self.ids=[];self.hrefs=[];self.scripts=[];self.structured=[];self.canonicals=[];self.in_script=None
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if 'id' in a:self.ids.append(a['id'])
         if 'href' in a:self.hrefs.append(a['href'])
-        if tag=='script':self.in_script=True
+        if tag=='link' and a.get('rel')=='canonical':self.canonicals.append(a.get('href'))
+        if tag=='script':self.in_script='json' if a.get('type')=='application/ld+json' else 'js'
     def handle_endtag(self,tag):
-        if tag=='script':self.in_script=False
+        if tag=='script':self.in_script=None
     def handle_data(self,data):
-        if self.in_script:self.scripts.append(data)
+        if self.in_script=='js':self.scripts.append(data)
+        if self.in_script=='json':self.structured.append(data)
+origin='https://aipmandy.github.io/FreeESP32/'
+for name in ('llms.txt','robots.txt','sitemap.xml'):
+    assert (R/name).read_bytes()==(R/'site'/name).read_bytes(),name
+assert 'Sitemap: '+origin+'sitemap.xml' in (R/'robots.txt').read_text()
+assert [x.text for x in ET.parse(R/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]==[origin]
 for base in [R,R/'site']:
     p=Parser();p.feed((base/'index.html').read_text());assert len(p.ids)==len(set(p.ids)), 'duplicate id'
+    assert p.canonicals==[origin],p.canonicals
+    assert len(p.structured)==1 and json.loads(p.structured[0])['url']==origin
+    assert 'llms.txt' in p.hrefs and 'https://www.a6no1.cn/' in p.hrefs and 'https://metaver.vip/services' in p.hrefs
     for href in p.hrefs:
         if href.startswith('#'):assert href[1:] in p.ids,href
         elif not href.startswith(('http://','https://','data:','mailto:')):assert (base/href).is_file(),href
