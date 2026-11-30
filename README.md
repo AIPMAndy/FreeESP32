@@ -15,6 +15,25 @@ A practical ESP32-S3 learning project for beginners and AI agents, with independ
 
 [直接进入 10 个热门项目](https://aipmandy.github.io/FreeESP32/#popular)：iPhone/iPad USB 外设、快捷指令、BLE HID、机器人小车、舵机关节、小智 AI、摄像头、Matter、iPad 仪表盘、循迹机器人。新增 4 个独立 Arduino 例程；5 条进阶路线以原始上游和实际板型为准。新增例程等待本次 CI 与实机验收。
 
+## 精选成熟开源项目（GitHub）
+
+从入门实验到真实开源工程。以下项目已核对原仓库存在及社区关注度（2026-12-01 北京时间）；Star 不是营收或实机验证证明。
+
+| 项目 | 应用方向 | GitHub Star 快照 | 网站教程 |
+|---|---|---:|---|
+| [小智 AI](https://github.com/78/xiaozhi-esp32) | AI 语音硬件 | 34,024 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-voice) |
+| [Stack-chan](https://github.com/stack-chan/stack-chan) | 桌面陪伴机器人 | 1,915 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-arm) |
+| [Bluepad32](https://github.com/ricardoquesada/bluepad32) | 蓝牙手柄遥控机器人 | 1,193 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-car) |
+| [ESP32 BLE Keyboard](https://github.com/T-vK/ESP32-BLE-Keyboard) | 蓝牙键盘与翻页器 | 3,209 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-ble) |
+| [ESPHome](https://github.com/esphome/esphome) | 智能家居与物联网 | 12,213 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-home) |
+| [WLED](https://github.com/wled/WLED) | 智能灯带 | 19,153 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-home) |
+| [Tasmota](https://github.com/arendst/Tasmota) | 本地智能设备固件 | 25,050 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-home) |
+| [ESP-Matter](https://github.com/espressif/esp-matter) | Apple 家庭与 Matter | 1,116 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-home) |
+| [ESP32 Camera](https://github.com/espressif/esp32-camera) | 摄像头与图像采集 | 2,859 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-camera) |
+| [ESP-WHO](https://github.com/espressif/esp-who) | 端侧视觉 AI | 2,188 | [实战入口](https://aipmandy.github.io/FreeESP32/#p-camera) |
+
+[查看全部 14 个精选项目、许可证识别、借鉴点与复现边界](docs/featured-repositories.md) · [AI 可读取的 JSON 目录](data/featured-repositories.json)
+
 ## 立刻开始
 
 1. 克隆仓库后打开 `site/index.html`（单文件、可离线打开）；或读 [快速开始](docs/quickstart.md)。

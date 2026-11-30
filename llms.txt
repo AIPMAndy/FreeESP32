@@ -8,3 +8,4 @@
 - [网站](index.html)
 
 - [热门项目索引](docs/popular-projects.md) · data/catalog.json 的 popular_projects 包含材料、步骤、关联实验与边界。
+- [成熟第三方项目参考](docs/featured-repositories.md) · [机器可读项目索引](data/featured-repositories.json)。按原仓库支持板卡和许可复现，不将 Star 当作营收或实测证明。
