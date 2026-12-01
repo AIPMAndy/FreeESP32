@@ -11,5 +11,7 @@ site=R/"site"
 site.mkdir(exist_ok=True)
 shutil.copyfile(R/"data/catalog.json",site/"catalog.json")
 shutil.copyfile(R/"AGENTS.md",site/"AGENTS.md")
+for name in ("llms.txt", "robots.txt", "sitemap.xml"):
+    shutil.copyfile(R/name,site/name)
 (site/"index.html").write_text((R/"index.html").read_text(encoding="utf-8").replace('href="data/catalog.json" download','href="catalog.json" download'),encoding="utf-8")
 print(f"Synced {len(c['cases'])} examples and website.")

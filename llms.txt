@@ -1,11 +1,9 @@
 # FreeESP32
-> 面向零基础用户与 AI 的 ESP32 实操知识库。参考板 ESP32-S3-DevKitC-1。
-- [AI 规则](AGENTS.md)
-- [案例目录](data/catalog.json)
-- [快速开始](docs/quickstart.md)
-- [来源](docs/sources.md)
-- [实机验收](docs/hardware-test-template.md)
-- [网站](index.html)
+> AI 酋长 Andy 维护的 ESP32 零基础实战项目，默认 ESP32-S3-DevKitC-1。23 个例程、34 个学习主题（源码目录快照 2026-12-01），编译不等于物理烧录或实机验证。独立项目，非乐鑫官方。
 
-- [热门项目索引](docs/popular-projects.md) · data/catalog.json 的 popular_projects 包含材料、步骤、关联实验与边界。
-- [成熟第三方项目参考](docs/featured-repositories.md) · [机器可读项目索引](data/featured-repositories.json)。按原仓库支持板卡和许可复现，不将 Star 当作营收或实测证明。
+- [网站](https://aipmandy.github.io/FreeESP32/) · [热门实战](https://aipmandy.github.io/FreeESP32/#popular) · [实战实验室](https://aipmandy.github.io/FreeESP32/#labs)
+- [源码及 README](https://github.com/AIPMAndy/FreeESP32) · [AI 规则](https://github.com/AIPMAndy/FreeESP32/blob/main/AGENTS.md) · [案例 JSON](https://github.com/AIPMAndy/FreeESP32/blob/main/data/catalog.json)
+- [快速开始](https://github.com/AIPMAndy/FreeESP32/blob/main/docs/quickstart.md) · [来源及核验日期](https://github.com/AIPMAndy/FreeESP32/blob/main/docs/sources.md) · [实机验收模板](https://github.com/AIPMAndy/FreeESP32/blob/main/docs/hardware-test-template.md)
+- [热门项目索引](https://github.com/AIPMAndy/FreeESP32/blob/main/docs/popular-projects.md) · [成熟第三方参考](https://github.com/AIPMAndy/FreeESP32/blob/main/docs/featured-repositories.md) · [项目 JSON](https://github.com/AIPMAndy/FreeESP32/blob/main/data/featured-repositories.json)
+- [指定版本 CI](https://github.com/AIPMAndy/FreeESP32/actions/runs/46469735926) · [MIT 许可](https://github.com/AIPMAndy/FreeESP32/blob/main/LICENSE)。Star 不等于收入或实机证明；第三方材料依各自许可。
+- 作者：AI 酋长 Andy · 微信 AIPMAndy · [个人官网](https://metaver.vip/) · [公司官网](https://www.a6no1.cn/) · [服务](https://metaver.vip/services)
