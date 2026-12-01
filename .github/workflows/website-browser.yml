@@ -1,0 +1,82 @@
+name: Website browser regression
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/build.py && python3 scripts/validate.py && git diff --exit-code
+      - run: python3 -m pip install playwright==1.56.0 && python3 -m playwright install --with-deps chromium
+      - name: Test generated website
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site > /tmp/esp32-http.log 2>&1 &
+          trap 'kill $!' EXIT
+          for i in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8765/ > /dev/null; then break; fi
+            sleep 1
+          done
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          URL = 'http://127.0.0.1:8765/'
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for width in (360, 390, 1280):
+                  context = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
+                  page = context.new_page()
+                  errors = []
+                  page.on('pageerror', lambda error: errors.append(str(error)))
+                  response = page.goto(URL)
+                  assert response and response.ok
+                  expect(page.locator('link[rel=canonical]')).to_have_attribute('href', 'https://aipmandy.github.io/FreeESP32/')
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), f'Horizontal overflow: {width}'
+                  assert page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == 'auto'
+                  labs = page.locator('.lab')
+                  total = labs.count()
+                  assert total > 0
+                  search = page.locator('#search')
+                  search.focus()
+                  page.keyboard.type('unmatchable-esp32-test-9418')
+                  expect(page.locator('#count')).to_have_text('0 个案例')
+                  expect(page.locator('#empty')).to_be_visible()
+                  assert search.evaluate('(e) => e === document.activeElement')
+                  page.keyboard.press('Tab')
+                  expect(page.locator('#family')).to_be_focused()
+                  search.fill('')
+                  expect(page.locator('#count')).to_have_text(f'{total} 个案例')
+                  expect(page.locator('#empty')).to_be_hidden()
+                  first = labs.first
+                  first.locator('summary').click()
+                  checkbox = first.locator('[data-check]')
+                  checkbox.check()
+                  expect(page.locator('#progress')).to_have_text(f'已自测 1 / {total}')
+                  page.reload()
+                  expect(checkbox).to_be_checked()
+                  expect(page.locator('#progress')).to_have_text(f'已自测 1 / {total}')
+                  assert not errors, errors
+                  for path in ('llms.txt', 'robots.txt', 'sitemap.xml', 'catalog.json'):
+                      assert page.request.get(URL + path).ok, path
+                  context.close()
+                  blocked = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
+                  blocked.add_init_script("""Object.defineProperty(Storage.prototype, 'getItem', {value() {throw new Error('read blocked')}}); Object.defineProperty(Storage.prototype, 'setItem', {value() {throw new Error('write blocked')}});""")
+                  page = blocked.new_page()
+                  page.goto(URL)
+                  expect(page.locator('#storage-status')).to_contain_text('无法读取本地进度')
+                  page.locator('.lab').first.locator('summary').click()
+                  page.locator('.lab').first.locator('[data-check]').check()
+                  expect(page.locator('#storage-status')).to_contain_text('无法保存本地进度')
+                  expect(page.locator('#progress')).to_have_text(f'已自测 1 / {total}')
+                  blocked.close()
+                  print(f'PASS {width}px: search, keyboard, persistence, denied storage, reduced motion, overflow, discovery files')
+              browser.close()
+          PY
