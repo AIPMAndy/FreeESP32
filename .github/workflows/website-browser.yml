@@ -56,7 +56,18 @@ jobs:
                   expect(page.locator('#count')).to_have_text(f'{total} 个案例')
                   expect(page.locator('#empty')).to_be_hidden()
                   first = labs.first
-                  first.locator('summary').click()
+                  details = first.locator('details')
+                  if not details.evaluate('(e) => e.open'):
+                      first.locator('summary').click()
+                  expect(first.locator('[data-check]')).to_be_visible()
+                  # Also exercise disclosure on an initially collapsed example.
+                  second = labs.nth(1)
+                  second_details = second.locator('details')
+                  if second_details.evaluate('(e) => e.open'):
+                      second.locator('summary').click()
+                  expect(second.locator('[data-check]')).to_be_hidden()
+                  second.locator('summary').click()
+                  expect(second.locator('[data-check]')).to_be_visible()
                   checkbox = first.locator('[data-check]')
                   checkbox.check()
                   expect(page.locator('#progress')).to_have_text(f'已自测 1 / {total}')
@@ -72,8 +83,11 @@ jobs:
                   page = blocked.new_page()
                   page.goto(URL)
                   expect(page.locator('#storage-status')).to_contain_text('无法读取本地进度')
-                  page.locator('.lab').first.locator('summary').click()
-                  page.locator('.lab').first.locator('[data-check]').check()
+                  first = page.locator('.lab').first
+                  if not first.locator('details').evaluate('(e) => e.open'):
+                      first.locator('summary').click()
+                  expect(first.locator('[data-check]')).to_be_visible()
+                  first.locator('[data-check]').check()
                   expect(page.locator('#storage-status')).to_contain_text('无法保存本地进度')
                   expect(page.locator('#progress')).to_have_text(f'已自测 1 / {total}')
                   blocked.close()
