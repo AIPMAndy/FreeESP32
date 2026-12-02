@@ -1,0 +1,93 @@
+name: Website published resource integrity
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resource-integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/build.py && python3 scripts/validate.py && git diff --exit-code
+      - name: Verify generated and published bytes
+        env:
+          LIVE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import http.server
+          import pathlib
+          import threading
+          import time
+          import urllib.request
+          import urllib.parse
+          import os
+
+          paths = {'': 'index.html', 'catalog.json': 'catalog.json',
+                   'AGENTS.md': 'AGENTS.md', 'llms.txt': 'llms.txt',
+                   'robots.txt': 'robots.txt', 'sitemap.xml': 'sitemap.xml'}
+          expected = {url: hashlib.sha256((pathlib.Path('site') / filename).read_bytes()).hexdigest()
+                      for url, filename in paths.items()}
+
+          def check(base, hashes):
+              results = []
+              for path, digest in hashes.items():
+                  url = base + path
+                  req = urllib.request.Request(url, headers={'Cache-Control': 'no-cache',
+                                               'Accept-Encoding': 'identity', 'User-Agent': 'FreeESP32-integrity-CI/1.0'})
+                  with urllib.request.urlopen(req, timeout=10) as response:
+                      if response.status != 200 or response.geturl() != url:
+                          raise ValueError(f'Unexpected response: {response.status} {response.geturl()}')
+                      actual = hashlib.sha256(response.read()).hexdigest()
+                  if actual != digest:
+                      raise ValueError(f'{url}: expected {digest}; received {actual}')
+                  results.append(f'HTTP 200 SHA-256 {actual} {url}')
+              return results
+
+          # PR checks exercise the same verifier against a local fixture, including failure.
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def __init__(self, *args, **kwargs):
+                  super().__init__(*args, directory='site', **kwargs)
+          with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
+              thread = threading.Thread(target=server.serve_forever, daemon=True)
+              thread.start()
+              local = f'http://127.0.0.1:{server.server_port}/'
+              try:
+                  print('\n'.join(check(local, expected)), flush=True)
+                  try:
+                      check(local, {'': '0' * 64})
+                  except ValueError as exc:
+                      if 'expected ' not in str(exc):
+                          raise
+                      print('PASS: rejects mismatching bytes', flush=True)
+                  else:
+                      raise AssertionError('Incorrect digest was accepted')
+              finally:
+                  server.shutdown()
+                  thread.join()
+          if os.environ.get('LIVE', '').lower() != 'true':
+              print('LOCAL verification only; no claim of public deployment.')
+              raise SystemExit(0)
+
+          # Branch-based Pages deploys asynchronously; allow bounded propagation.
+          base = 'https://aipmandy.github.io/FreeESP32/'
+          deadline = time.monotonic() + 420
+          while True:
+              try:
+                  results = check(base, expected)
+                  print('\n'.join(results), flush=True)
+                  print(f'PASS: {len(results)}/{len(expected)} published resources match this checkout.', flush=True)
+                  break
+              except (OSError, ValueError) as exc:
+                  print(f'Public verification not yet successful: {exc}', flush=True)
+                  if time.monotonic() >= deadline:
+                      raise
+                  time.sleep(15)
+          PY
