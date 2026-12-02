@@ -27,13 +27,16 @@ jobs:
           import threading
           import time
           import urllib.request
-          import urllib.parse
           import os
 
-          paths = {'': 'index.html', 'catalog.json': 'catalog.json',
-                   'AGENTS.md': 'AGENTS.md', 'llms.txt': 'llms.txt',
-                   'robots.txt': 'robots.txt', 'sitemap.xml': 'sitemap.xml'}
-          expected = {url: hashlib.sha256((pathlib.Path('site') / filename).read_bytes()).hexdigest()
+          # Pages deploy log confirms artifact path "." (repository root).
+          # The offline site/ mirror uses a different relative catalog link.
+          names = ('AGENTS.md', 'llms.txt', 'robots.txt', 'sitemap.xml')
+          paths = {'': 'index.html', 'data/catalog.json': 'data/catalog.json',
+                   **{name: name for name in names},
+                   'site/': 'site/index.html', 'site/catalog.json': 'site/catalog.json',
+                   **{f'site/{name}': f'site/{name}' for name in names}}
+          expected = {url: hashlib.sha256(pathlib.Path(filename).read_bytes()).hexdigest()
                       for url, filename in paths.items()}
 
           def check(base, hashes):
@@ -54,7 +57,7 @@ jobs:
           # PR checks exercise the same verifier against a local fixture, including failure.
           class Handler(http.server.SimpleHTTPRequestHandler):
               def __init__(self, *args, **kwargs):
-                  super().__init__(*args, directory='site', **kwargs)
+                  super().__init__(*args, directory='.', **kwargs)
           with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
               thread = threading.Thread(target=server.serve_forever, daemon=True)
               thread.start()
