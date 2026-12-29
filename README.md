@@ -2,7 +2,7 @@
 
 **让普通人第一次烧录成功，让 AI 读懂接线与代码。**
 
-AI 酋长 Andy 发起的开放式 ESP32 实战项目。当前版本 v0.2.0（热门实战扩展）。
+AI酋长Andy 发起的开放式 ESP32 实战项目。当前版本 v0.2.0（热门实战扩展）。
 
 A practical ESP32-S3 learning project for beginners and AI agents, with independent code examples, wiring diagrams and machine-readable references. [GitHub Pages 发布入口](https://aipmandy.github.io/FreeESP32/)（已部署，独立公网与交互验收待补）。
 
@@ -68,6 +68,6 @@ python3 scripts/validate.py
 
 ## 关于
 
-维护方：AI 酋长 Andy · 微信 `AIPMAndy`（微信内搜索） · [个人官网](https://metaver.vip/) · [公司官网](https://www.a6no1.cn/) · [咨询与服务](https://metaver.vip/services) · [GitHub 主页](https://github.com/AIPMAndy)。
+维护方：AI酋长Andy · 微信 `AIPMAndy`（微信内搜索） · [个人官网](https://metaver.vip/) · [公司官网](https://www.a6no1.cn/) · [咨询与服务](https://metaver.vip/services) · [GitHub 主页](https://github.com/AIPMAndy)。
 
 本项目原创代码和文本采用 [MIT 许可](LICENSE)；外部链接所指向的第三方材料、商标、SDK 依各自许可。欢迎按照[贡献指南](CONTRIBUTING.md)和[硬件实测模板](docs/hardware-test-template.md)提交带实测记录的案例。
