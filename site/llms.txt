@@ -1,6 +1,21 @@
 # FreeESP32
 > AI酋长Andy 维护的 ESP32 零基础实战项目，默认 ESP32-S3-DevKitC-1。23 个例程、34 个学习主题（源码目录快照 2026-12-01），编译不等于物理烧录或实机验证。独立项目，非乐鑫官方。
 
+## 没有开发板，能先看 ADC 读数吗？
+
+可以。选「模拟旋钮」，把滑块调到最右端，网页会显示 ADC → 4095。回到最左端，读数变为 0。0 到 4095 是网页演示的范围。演示不连接串口，读数不能用作电压或实机验收结果。
+
+- [打开只读示例](https://aipmandy.github.io/FreeESP32/?demo=adc&value=4095#simulation) · [输入、预期输出与错误处理 JSON](https://aipmandy.github.io/FreeESP32/task.json)
+- [页面原文](https://aipmandy.github.io/FreeESP32/#adc-reading) · [实验 05](https://aipmandy.github.io/FreeESP32/#lab-adc)
+- [案例数据](https://aipmandy.github.io/FreeESP32/data/catalog.json)可直接读取 cases 数组。网页只模拟读数。超范围输入不会载入，读数须为 0 到 4095 的整数。
+- 对照实验 05 的预期输出。实机操作前另行确认板型和模块后缀。
+
+### Can I preview an ADC reading without a board?
+
+Yes. Select Dial and move the slider all the way right to see ADC → 4095. Move it left to return to 0. The browser demo spans 0 to 4095. It never connects to a serial port or measures a physical voltage. Compare with lab 05. Check the board and module variant separately before any hardware work.
+
+[Read-only example](https://aipmandy.github.io/FreeESP32/?demo=adc&value=4095#simulation) · [Inputs, expected results and recovery](https://aipmandy.github.io/FreeESP32/task.json)
+
 - [网站](https://aipmandy.github.io/FreeESP32/) · [热门实战](https://aipmandy.github.io/FreeESP32/#popular) · [实战实验室](https://aipmandy.github.io/FreeESP32/#labs)
 - [源码及 README](https://github.com/AIPMAndy/FreeESP32) · [AI 规则](https://github.com/AIPMAndy/FreeESP32/blob/main/AGENTS.md) · [案例 JSON](https://github.com/AIPMAndy/FreeESP32/blob/main/data/catalog.json)
 - [快速开始](https://github.com/AIPMAndy/FreeESP32/blob/main/docs/quickstart.md) · [来源及核验日期](https://github.com/AIPMAndy/FreeESP32/blob/main/docs/sources.md) · [实机验收模板](https://github.com/AIPMAndy/FreeESP32/blob/main/docs/hardware-test-template.md)

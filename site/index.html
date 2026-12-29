@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FreeESP32：面向零基础与 AI 的 ESP32 中文实战开源项目，接线图、代码、学习路线、故障排查。"><title>FreeESP32 — 从零开始做 AI 硬件 | AI酋长Andy</title><meta name="theme-color" content="#ffffff"><meta property="og:title" content="FreeESP32 — 从零开始做 AI 硬件"><meta property="og:description" content="23 个实战实验、图文接线、34 个学习主题。面向初学者与 AI 的开源学习项目。"><meta property="og:type" content="website"><meta property="og:url" content="https://aipmandy.github.io/FreeESP32/"><link rel="canonical" href="https://aipmandy.github.io/FreeESP32/"><link rel="alternate" type="text/plain" href="llms.txt" title="AI 阅读索引"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FreeESP32","url":"https://aipmandy.github.io/FreeESP32/","inLanguage":"zh-CN","description":"面向零基础用户、创客和 AI 编程助手的 ESP32 实战学习项目","creator":{"@type":"Person","name":"AI酋长Andy","url":"https://metaver.vip/"}}</script><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="FreeESP32：面向零基础与 AI 的 ESP32 中文实战开源项目，接线图、代码、学习路线、故障排查。"><title>FreeESP32 — 从零开始做 AI 硬件 | AI酋长Andy</title><meta name="theme-color" content="#ffffff"><meta property="og:title" content="FreeESP32 — 从零开始做 AI 硬件"><meta property="og:description" content="23 个实战实验、图文接线、34 个学习主题。面向初学者与 AI 的开源学习项目。"><meta property="og:type" content="website"><meta property="og:url" content="https://aipmandy.github.io/FreeESP32/"><link rel="canonical" href="https://aipmandy.github.io/FreeESP32/"><link rel="alternate" type="text/plain" href="llms.txt" title="AI 阅读索引"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"FreeESP32","url":"https://aipmandy.github.io/FreeESP32/","inLanguage":"zh-CN","description":"FreeESP32：面向零基础与 AI 的 ESP32 中文实战开源项目，接线图、代码、学习路线、故障排查。","creator":{"@type":"Person","name":"AI酋长Andy","url":"https://metaver.vip/"},"hasPart":{"@type":"WebPageElement","url":"https://aipmandy.github.io/FreeESP32/#adc-reading","name":"没有开发板，能先看 ADC 读数吗？","description":"可以。选「模拟旋钮」，把滑块调到最右端，网页会显示 ADC → 4095。回到最左端，读数变为 0。","inLanguage":"zh-CN"}}</script><style>
 :root{color-scheme:light;--ink:#1d1d1f;--muted:#6e6e73;--blue:#0066cc;--blue-fill:#0071e3;--line:#d2d2d7;--surface:#f5f5f7;--white:#fff;--radius:24px;--max:1120px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit}button{cursor:pointer}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #0071e3;outline-offset:4px}[hidden]{display:none!important}
 nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}.nav-inner{max-width:var(--max);margin:auto;padding:0 24px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:20px}.logo{color:var(--ink);font-size:19px;font-weight:700;letter-spacing:-.7px;display:flex;align-items:center;gap:9px;white-space:nowrap}.logo-mark{width:23px;height:23px;display:block;flex:none}.navlinks{display:flex;align-items:center;gap:23px;white-space:nowrap}.navlinks a,.nav-actions a{font-size:12px;color:#3b3b3e}.nav-actions{display:flex;align-items:center;gap:16px;white-space:nowrap}.nav-actions .nav-cta{background:var(--blue-fill);color:#fff;padding:7px 14px;border-radius:980px;font-weight:550}.nav-cta:hover,.primary:hover{background:#0077ed;text-decoration:none}
@@ -145,12 +145,19 @@ html[lang=en] .desk h1{font-size:clamp(40px,4.65vw,64px)}
 #inquiry #brief-status:not(:empty){margin-top:8px}
 #inquiry .brief-body :focus-visible{outline:3px solid #135d9b;outline-offset:3px}
 @media print{#inquiry{display:none}}
+
+#adc-reading {margin-block:18px;padding:16px 20px;background:#f4f7f3;border-radius:14px;scroll-margin-top:100px;overflow-wrap:anywhere;text-align:start}
+#adc-reading h2 {font-size:1.14rem;line-height:1.42;letter-spacing:normal;margin:0 0 6px}
+#adc-reading p {color:inherit;max-width:78ch;font-size:.94rem;line-height:1.65;margin:4px 0}
+#adc-reading .reading-links {display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+#adc-reading a {display:inline-flex;align-items:center;min-height:40px;font-size:.9rem;color:#14583e;text-decoration:underline;text-underline-offset:4px}
 </style><meta property="og:site_name" content="FreeESP32">
 <meta property="og:image" content="https://aipmandy.github.io/FreeESP32/preview.png">
 <meta property="og:image:alt" content="FreeESP32 · 23 个 ESP32-S3 编程实验">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://aipmandy.github.io/FreeESP32/preview.png">
+<link rel="describedby" type="application/json" href="task.json" title="只读示例 / Read-only example">
 </head><body><a class="skip-labs" href="#labs">跳到实验</a><nav aria-label="站点导航"><div class="nav-inner"><a class="logo" href="#top"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#1d1d1f"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" stroke="#1d1d1f" stroke-width="1.7" stroke-linecap="round"/><rect x="9" y="9" width="6" height="6" rx="1" fill="#fff"/></svg>FreeESP32</a><button type="button" id="chapters-button" aria-expanded="false" aria-controls="chapters-menu">目录</button><div class="navlinks" id="chapters-menu"><a href="#start">入门</a><a href="#popular">热门实战</a><a href="#labs">实验室</a><a href="#learn">知识库</a><a href="#boards">选板</a><a href="#ai">AI 协作</a><a href="#business">应用</a><a href="#sources">资料</a><a class="contact-nav" href="#hero-contact">联系作者</a></div><div class="nav-actions"><button id="language" type="button" lang="en" aria-label="EN · Switch to English">EN</button><a class="github-link" href="https://github.com/AIPMAndy/FreeESP32">GitHub ↗</a><a class="nav-cta" href="https://metaver.vip/">个人官网 ↗</a></div></div></nav><main>
 <header id="top" class="bench">
   <div class="desk">
@@ -188,6 +195,12 @@ html[lang=en] .desk h1{font-size:clamp(40px,4.65vw,64px)}
     <small>此处仅为网页演示，开发板示意图不代表真实引脚。</small>
   </div>
 </header>
+<aside id="adc-reading" aria-labelledby="adc-reading-title">
+  <h2 id="adc-reading-title">没有开发板，能先看 ADC 读数吗？</h2>
+  <p>可以。选「模拟旋钮」，把滑块调到最右端，网页会显示 ADC → 4095。回到最左端，读数变为 0。</p>
+  <p>0 到 4095 是网页演示的范围。演示不连接串口，读数不能用作电压或实机验收结果。</p>
+  <div class="reading-links"><a href="#simulation">试试模拟旋钮</a><a href="#lab-adc">实验 05 的预期结果</a><a href="llms.txt">AI 导读</a><a href="task.json">示例 JSON</a></div>
+</aside>
 <details id="inquiry">
   <summary>咨询提纲 · 规划 AI 辅助教学演示</summary>
   <div class="brief-body">
@@ -554,6 +567,14 @@ void loop(){server.handleClient();delay(2);}
 (() => {
   const key = 'FreeESP32:language';
   const words = {
+    "没有开发板，能先看 ADC 读数吗？": "Can I preview an ADC reading without a board?",
+    "可以。选「模拟旋钮」，把滑块调到最右端，网页会显示 ADC → 4095。回到最左端，读数变为 0。": "Yes. Select Dial and move the slider all the way right to see ADC → 4095. Move it left to return to 0.",
+    "0 到 4095 是网页演示的范围。演示不连接串口，读数不能用作电压或实机验收结果。": "The browser demo spans 0 to 4095. It never connects to a serial port or measures a physical voltage.",
+    "对照实验 05 的预期输出。实机操作前另行确认板型和模块后缀。": "Compare with lab 05. Check the board and module variant separately before any hardware work.",
+    "试试模拟旋钮": "Open simulator",
+    "实验 05 的预期结果": "Lab 05 and expected result",
+    "AI 导读": "AI guide",
+    "示例 JSON": "Example JSON",
   "咨询提纲 · 规划 AI 辅助教学演示": "Brief · Plan an AI-assisted hardware lesson",
   "如需 AI 工作流咨询，可先与 Andy 确认目标、交付和费用。使用本站无需咨询。": "For optional AI workflow consulting, agree on goals, deliverables and fees with Andy first. The site is free to use.",
   "编辑咨询提纲": "Edit your brief",

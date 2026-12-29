@@ -1,0 +1,55 @@
+{
+  "product": "FreeESP32",
+  "kind": "read-only example",
+  "canonical": "https://aipmandy.github.io/FreeESP32/",
+  "answerUrl": "https://aipmandy.github.io/FreeESP32/#adc-reading",
+  "exampleUrl": "https://aipmandy.github.io/FreeESP32/?demo=adc&value=4095#simulation",
+  "question": {
+    "zh-CN": "没有开发板，能先看 ADC 读数吗？",
+    "en": "Can I preview an ADC reading without a board?"
+  },
+  "answer": {
+    "zh-CN": "可以。选「模拟旋钮」，把滑块调到最右端，网页会显示 ADC → 4095。回到最左端，读数变为 0。",
+    "en": "Yes. Select Dial and move the slider all the way right to see ADC → 4095. Move it left to return to 0."
+  },
+  "input": {
+    "demo": "adc",
+    "value": 4095
+  },
+  "expected": {
+    "display": "ADC → 4095",
+    "simulation": true,
+    "min": 0,
+    "max": 4095
+  },
+  "limitations": {
+    "zh-CN": "0 到 4095 是网页演示的范围。演示不连接串口，读数不能用作电压或实机验收结果。",
+    "en": "The browser demo spans 0 to 4095. It never connects to a serial port or measures a physical voltage."
+  },
+  "errors": [
+    {
+      "when": "value outside 0..4095",
+      "recovery": {
+        "zh-CN": "只用 0 到 4095 的整数。超范围值不会作为读数载入。",
+        "en": "Use an integer from 0 through 4095. Out-of-range readings are ignored."
+      }
+    },
+    {
+      "when": "no JavaScript",
+      "recovery": {
+        "zh-CN": "直接阅读实验 05 和案例目录。",
+        "en": "Read lab 05 and its catalog entry."
+      }
+    }
+  ],
+  "next": {
+    "zh-CN": "对照实验 05 的预期输出。实机操作前另行确认板型和模块后缀。",
+    "en": "Compare with lab 05. Check the board and module variant separately before any hardware work."
+  },
+  "sources": [
+    "https://aipmandy.github.io/FreeESP32/#simulation",
+    "https://aipmandy.github.io/FreeESP32/#lab-adc",
+    "https://aipmandy.github.io/FreeESP32/data/catalog.json",
+    "https://github.com/AIPMAndy/FreeESP32/blob/main/docs/quickstart.md"
+  ]
+}
