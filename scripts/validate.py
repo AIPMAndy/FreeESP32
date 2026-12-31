@@ -36,7 +36,16 @@ assert [x.text for x in ET.parse(R/'sitemap.xml').findall('.//{http://www.sitema
 for base in [R,R/'site']:
     p=Parser();p.feed((base/'index.html').read_text());assert len(p.ids)==len(set(p.ids)), 'duplicate id'
     assert p.canonicals==[origin],p.canonicals
-    assert len(p.structured)==1 and json.loads(p.structured[0])['url']==origin
+    # The page publishes one site and one FAQ. Verify both, independent of order.
+    schemas = [json.loads(block) for block in p.structured]
+    assert sorted(item['@type'] for item in schemas) == ['FAQPage', 'WebSite']
+    assert all(item['url'] == origin for item in schemas)
+    faq = next(item for item in schemas if item['@type'] == 'FAQPage')
+    assert faq['mainEntity']
+    for question in faq['mainEntity']:
+        assert question['@type'] == 'Question' and question['name'].strip()
+        answer = question['acceptedAnswer']
+        assert answer['@type'] == 'Answer' and answer['text'].strip()
     assert 'llms.txt' in p.hrefs and 'https://www.a6no1.cn/' in p.hrefs and 'https://metaver.vip/services' in p.hrefs
     for href in p.hrefs:
         if href.startswith('#'):assert href[1:] in p.ids,href
